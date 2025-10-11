@@ -1,0 +1,218 @@
+@media (min-width: 1200px) {
+  .part5 {
+    display: none;
+  }
+  .footer {
+    height: 600px;
+  }
+  .footer .part2 {
+    margin-left: 100px;
+    width: 50%;
+  }
+}
+@media (max-width: 1200px) and (min-width: 1024px) {
+  .part5 {
+    display: none;
+  }
+  .footer {
+    height: 700px !important;
+  }
+  .footer .part2 {
+    margin-left: 100px;
+    width: 50%;
+  }
+}
+@media (max-width: 1024px) and (min-width: 768px) {
+  .part5 {
+    display: none;
+  }
+  .footer {
+    height: 600px !important;
+  }
+  .footer .p1 > h1 {
+    font-size: 25px !important;
+    > span {
+      font-size: 25px;
+    }
+  }
+  .footer .part2 {
+    margin-left: 60px;
+    width: 70%;
+  }
+}
+@media (max-width: 768px) and (min-width: 576px) {
+  .part5 {
+    display: none;
+  }
+  .footer {
+    height: 600px !important;
+  }
+  .footer .p1 > h1 {
+    font-size: 20px !important;
+    > span {
+      font-size: 20px;
+    }
+  }
+  .footer .part2 {
+    width: 90%;
+    margin-left: 30px;
+  }
+}
+@media (max-width: 576px) and (min-width: 468px) {
+    .footer .part3 #ul{
+    width: 300px !important;
+  }
+  .footer .p3 {
+    display: none !important;
+  }
+  .footer .p1 > h1 {
+    font-size: 20px !important;
+    > span {
+      font-size: 20px;
+    }
+  }
+  .footer {
+    height: 500px !important;
+  }
+  .footer .part2 {
+    margin-left: 30px;
+    width: 150px;
+    height: 150px !important;
+  }
+  .footer .part1 {
+    font-size: 20px !important ;
+  }
+}
+@media (max-width: 468px) {
+  .footer .part3 #ul{
+    width: 300px !important;
+  }
+  .footer {
+    height: 500px !important;
+  }
+  .footer .p2{
+    display: none;
+  }
+  .footer .part2 {
+    margin-left: 30px;
+    width: 150px;
+    height: 150px !important;
+  }
+  .footer .part1 {
+    font-size: 20px !important ;
+  }
+  .footer .p1 > h1 {
+    font-size: 16px !important;
+    > span {
+      font-size: 16px;
+    }
+  }
+  .footer .p3 {
+    display: none !important;
+  }
+  .footer {
+    height: 500px !important;
+  }
+}
+.footer {
+  width: 80%;
+  background-color: black;
+  margin: 30px auto;
+  display: flex;
+  > .righttt {
+    width: 65%;
+    height: inherit;
+    > .p1 {
+      width: 75%;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 50px auto 0;
+      > h1 > span {
+        color: #989898;
+      }
+    }
+    > .p2 {
+      width: 82%;
+      margin: 60px auto 0;
+      > ul#p2 {
+        display: flex;
+        width: 100%;
+        flex-direction: column !important;
+        align-items: start;
+        justify-content: center;
+        list-style: none;
+        color: #b5b5b5;
+        gap: 8px;
+      }
+    }
+    > .p3 {
+      width: 82%;
+      margin: 80px auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      > ul#footerul > li:first-child {
+        color: #989898;
+        font-size: 20px;
+      }
+      > ul#footerul {
+        font-size: 17px;
+        text-align: left;
+        display: flex;
+        color: white;
+        height: 100%;
+        flex-direction: column;
+        align-items: start !important;
+        list-style: none;
+        justify-content: center;
+        > li {
+          cursor: pointer;
+        }
+      }
+    }
+  }
+  > .lefttt {
+    width: 35%;
+    height: inherit;
+    > .part1 {
+      width: 60%;
+      margin: 60px auto 0;
+      font-size: 36px;
+      color: white;
+    }
+    > .part3 {
+      > #ul {
+        display: flex;
+        width: 70%;
+        align-items: center;
+        justify-content: space-between;
+        flex-direction: row;
+        list-style: none;
+        margin: 30px auto;
+        > li {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          border: 0.5px solid #343434;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          color: white;
+          cursor: pointer;
+        }
+      }
+    }
+    > .part2 {
+      height: 210px;
+      border-radius: 12px;
+      margin-top: 80px;
+      > img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+    }
+  }
+}
