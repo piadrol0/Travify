@@ -1,0 +1,324 @@
+// Initial content for Travify. Based on the original site's sections and imagery.
+
+export const settings = {
+  contactEmail: "armanem84@gmail.com",
+  contactPhone: "(+98) 933 12 19 688",
+  contactAddress: "Tehran, Iran",
+};
+
+export const destinations = [
+  {
+    slug: "sunset-cruise-white-haven-beach",
+    title: "Sunset Cruise in White Haven Beach",
+    location: "Whitsunday Islands",
+    country: "Australia",
+    landscape: "BEACH",
+    image: "/images/destinations/whitehaven-cruise.jpg",
+    imageAlt: "Sailing yacht anchored in turquoise water off Whitehaven Beach",
+    summary:
+      "Sail the Whitsundays at golden hour and step onto the pure silica sand of Whitehaven Beach as the sun sinks into the Coral Sea.",
+    description: `Board a classic sailing yacht at Airlie Beach and drift through the Whitsunday Passage while the crew raises the sails. The afternoon is yours: snorkel the fringing reef, paddle a stand-up board across the inlet, or simply stretch out on deck.
+
+As the light softens, the boat anchors off Whitehaven Beach, where seven kilometres of 98% pure silica sand stays cool underfoot even on the hottest days. Walk to the Hill Inlet lookout to watch the tide swirl white and turquoise together.
+
+The cruise ends with canapés and a sunset toast on the water before a gentle sail back to the marina under the first stars.`,
+    priceFrom: 249,
+    durationDays: 1,
+    featured: true,
+    sortOrder: 0,
+  },
+  {
+    slug: "hallstatt-lakeside-village",
+    title: "Hallstatt Lakeside Village",
+    location: "Hallstatt",
+    country: "Austria",
+    landscape: "LAKE",
+    image: "/images/destinations/hallstatt.jpg",
+    imageAlt: "Pastel houses and church spire of Hallstatt reflected in the lake",
+    summary:
+      "A fairytale village of pastel houses and a white church spire, mirrored in an alpine lake beneath the Dachstein mountains.",
+    description: `Hallstatt has been inhabited for more than 7,000 years thanks to the salt mined in the mountain above it. Today its wooden houses, flower-filled balconies and lakeside promenade make it one of the most photographed villages in the Alps.
+
+Take the funicular to the Skywalk for a bird's-eye view of the lake, tour the world's oldest salt mine, and visit the ossuary with its painted skulls. In the evening, when the day visitors have left, the village falls quiet and the reflections in the water are at their best.
+
+Our four-day itinerary includes lakeside accommodation, a guided salt-mine tour and a boat transfer across the Hallstätter See.`,
+    priceFrom: 890,
+    durationDays: 4,
+    featured: true,
+    sortOrder: 1,
+  },
+  {
+    slug: "bunda-cliffs-coastal-road-trip",
+    title: "Bunda Cliffs Coastal Road Trip",
+    location: "Nullarbor Plain",
+    country: "Australia",
+    landscape: "COASTLINE",
+    image: "/images/destinations/bunda-cliffs.jpg",
+    imageAlt: "Sheer limestone cliffs dropping into a turquoise ocean",
+    summary:
+      "Drive the edge of a continent, where limestone walls drop straight into the Southern Ocean along one of the world's longest cliff lines.",
+    description: `The Bunda Cliffs stretch for around 100 kilometres along the Great Australian Bight, rising up to 120 metres straight out of the Southern Ocean. There are no beaches here, only the vast Nullarbor Plain meeting the sea in a single sheer line.
+
+This self-drive adventure follows the Eyre Highway with curated stops at the best lookouts, the Head of Bight whale-watching platform (June to October) and remote roadhouses where the night sky is free of light pollution.
+
+The package includes a fully equipped 4WD, route notes, satellite messenger and five nights of accommodation along the way.`,
+    priceFrom: 1150,
+    durationDays: 6,
+    featured: true,
+    sortOrder: 2,
+  },
+  {
+    slug: "oeschinen-lake-alpine-hike",
+    title: "Oeschinen Lake Alpine Hike",
+    location: "Kandersteg",
+    country: "Switzerland",
+    landscape: "MOUNTAIN",
+    image: "/images/destinations/oeschinen-lake.jpg",
+    imageAlt: "Turquoise Oeschinen Lake surrounded by steep alpine peaks",
+    summary:
+      "Hike to a glacier-fed lake framed by three-thousand-metre peaks, with mountain huts, meadows and waterfalls along the trail.",
+    description: `Oeschinensee sits at 1,578 metres in the Bernese Oberland, a UNESCO World Heritage landscape. Its colour changes through the day from deep blue to bright turquoise as the sun moves across the surrounding rock walls.
+
+Start with the gondola from Kandersteg, then choose between the gentle lakeshore path or the panoramic high trail, with views over the water from 1,900 metres. Row a boat across the lake in summer or stop at a mountain hut for rösti and alpine cheese.
+
+Three days, two nights in a family-run chalet, gondola passes and a guided panoramic hike are included.`,
+    priceFrom: 720,
+    durationDays: 3,
+    featured: true,
+    sortOrder: 3,
+  },
+  {
+    slug: "geirangerfjord-scenic-cruise",
+    title: "Geirangerfjord Scenic Cruise",
+    location: "Geiranger",
+    country: "Norway",
+    landscape: "FJORD",
+    image: "/images/destinations/geirangerfjord.jpg",
+    imageAlt: "Ferry sailing through the deep green Geirangerfjord",
+    summary:
+      "Cruise between towering green walls and cascading waterfalls through one of Norway's most dramatic UNESCO-listed fjords.",
+    description: `Geirangerfjord winds 15 kilometres between mountains that rise more than 1,400 metres from the water. Abandoned farms cling to ledges high above the fjord, and waterfalls such as the Seven Sisters and the Suitor pour down the cliffs.
+
+Sail the length of the fjord, drive the hairpin Eagle Road to its viewpoint, and kayak at sunrise when the water is mirror-still. For the best panorama, take the road up to Dalsnibba at 1,500 metres.
+
+The five-day package includes the fjord cruise, a guided kayak trip and four nights of accommodation with fjord views.`,
+    priceFrom: 980,
+    durationDays: 5,
+    featured: true,
+    sortOrder: 4,
+  },
+  {
+    slug: "paris-by-the-seine",
+    title: "Paris by the Seine",
+    location: "Paris",
+    country: "France",
+    landscape: "CITY",
+    image: "/images/destinations/paris.avif",
+    imageAlt: "Eiffel Tower and river boats on the Seine at dusk",
+    summary:
+      "Riverside walks, café terraces and the Eiffel Tower glowing at dusk: a classic city break along the banks of the Seine.",
+    description: `Paris is best explored on foot, following the Seine from the Île de la Cité to the Eiffel Tower. Browse the bouquinistes' green book stalls, linger in the Tuileries and watch the city light up from a river boat in the evening.
+
+Our itinerary balances the icons with neighbourhoods where Parisians actually live: market mornings in the Marais, a food walk through Saint-Germain and an evening in Montmartre above the rooftops.
+
+Five days include a central boutique hotel, a skip-the-line museum pass and an evening Seine cruise.`,
+    priceFrom: 1090,
+    durationDays: 5,
+    featured: true,
+    sortOrder: 5,
+  },
+  {
+    slug: "lofoten-islands-escape",
+    title: "Lofoten Islands Escape",
+    location: "Reine",
+    country: "Norway",
+    landscape: "ISLAND",
+    image: "/images/destinations/lofoten.jpg",
+    imageAlt: "Red fishing cabins beneath jagged peaks in the Lofoten Islands",
+    summary:
+      "Red fishing cabins, jagged peaks and Arctic light: island-hop above the Arctic Circle under the midnight sun or the northern lights.",
+    description: `The Lofoten archipelago rises from the Norwegian Sea in a wall of granite peaks, with fishing villages tucked into every sheltered bay. Stay in a traditional rorbu cabin on stilts above the water and wake to views straight out of a painting.
+
+In summer, the midnight sun lets you hike Reinebringen or kayak between islands at any hour. From September to March, the long nights bring some of the best northern-lights viewing in Europe.
+
+Six days include rorbu accommodation, a guided hike, a fishing trip and car hire to explore the islands at your own pace.`,
+    priceFrom: 1340,
+    durationDays: 6,
+    featured: true,
+    sortOrder: 6,
+  },
+  {
+    slug: "golden-coast-surf-and-sand",
+    title: "Golden Coast Surf & Sand",
+    location: "Algarve",
+    country: "Portugal",
+    landscape: "BEACH",
+    image: "/images/destinations/golden-coast.jpg",
+    imageAlt: "Aerial view of waves rolling onto a golden sandy beach",
+    summary:
+      "Long golden beaches, consistent Atlantic swell and sea-cave boat trips on Portugal's sunniest stretch of coast.",
+    description: `The Algarve enjoys more than 300 days of sunshine a year, with beaches ranging from sheltered coves to wide stretches of golden sand. The west coast catches reliable Atlantic swell, making it a favourite for beginner and intermediate surfers.
+
+Mornings are for surf lessons with certified instructors; afternoons for exploring the sea caves of Benagil by boat or kayak, and evenings for grilled fish in the harbour towns.
+
+Four days include a beachfront guesthouse, three surf lessons with equipment and a guided sea-cave tour.`,
+    priceFrom: 640,
+    durationDays: 4,
+    featured: false,
+    sortOrder: 7,
+  },
+];
+
+export const stays = [
+  {
+    code: "005",
+    name: "Hotel Senggigi",
+    location: "Senggigi, Lombok, Indonesia",
+    description: "Start enjoying clean beaches and get more beautiful views.",
+    image: "/images/stays/hotel-senggigi.jpg",
+    imageAlt: "Long white sandbar stretching into turquoise water",
+    pricePerNight: 120,
+    sortOrder: 0,
+  },
+  {
+    code: "008",
+    name: "Coral Island Villa",
+    location: "North Malé Atoll, Maldives",
+    description: "Wake up above a crystal lagoon with your own reef just steps from the deck.",
+    image: "/images/stays/island-villa.jpg",
+    imageAlt: "Small tropical island with two boats in a clear lagoon",
+    pricePerNight: 390,
+    sortOrder: 1,
+  },
+  {
+    code: "012",
+    name: "Ericeira Surf Lodge",
+    location: "Ericeira, Portugal",
+    description: "Ocean views, board racks and a sunrise breakfast before the first set rolls in.",
+    image: "/images/stays/surf-lodge.jpg",
+    imageAlt: "Aerial view of surf breaking on a sandy beach",
+    pricePerNight: 95,
+    sortOrder: 2,
+  },
+];
+
+export const posts = [
+  {
+    slug: "5-reasons-why-solo-travel-is-the-best-gift",
+    title: "5 Reasons Why Solo Travel Is The Best Gift You Can Give Yourself",
+    category: "TRAVELING",
+    image: "/images/blog/zanzibar-dhow.jpg",
+    imageAlt: "Traditional dhow boat resting on a white beach in Zanzibar",
+    publishedAt: "2025-09-12T09:00:00Z",
+    authorName: "Travify Team",
+    excerpt:
+      "Travelling alone can feel daunting at first, but it is one of the most rewarding ways to see the world and to get to know yourself.",
+    content: `Travelling alone can feel daunting at first. Who will you talk to over dinner? What if something goes wrong? Yet many of our guests tell us their first solo trip was the one that changed how they travel for good. Here is why.
+
+1. You set the pace. Stay an extra hour in the museum, skip the tourist trap, sleep in or catch the sunrise. Every decision is yours, and that freedom is surprisingly restful.
+
+2. You meet more people. Alone, you are more approachable. Conversations start in hostels, on group tours and at the next table, and many of those encounters become the stories you tell for years.
+
+3. You build confidence. Navigating a new city, ordering in another language or solving a missed connection on your own builds a quiet confidence that follows you home.
+
+4. You notice more. Without a companion to talk to, you pay attention: to the smells of a market, the rhythm of a street, the light on the water.
+
+5. You come back knowing yourself better. Time alone gives space to reflect. Many solo travellers return with a clearer sense of what they want from life, not only from their holidays.
+
+Ready to try it? Start with a destination that is easy to navigate and has a strong traveller community, book your first nights in advance, and leave the rest of the itinerary open.`,
+  },
+  {
+    slug: "first-timers-guide-to-zanzibar-east-coast",
+    title: "A First-Timer's Guide to Zanzibar's East Coast",
+    category: "GUIDES",
+    image: "/images/blog/zanzibar-shore.jpg",
+    imageAlt: "Aerial view of boats moored off a white Zanzibar beach",
+    publishedAt: "2025-07-20T09:00:00Z",
+    authorName: "Travify Team",
+    excerpt:
+      "Tides, villages and the best time to visit: everything you need to plan a relaxed first trip to Zanzibar's palm-lined east coast.",
+    content: `Zanzibar's east coast is a ribbon of white sand and turquoise lagoons protected by an offshore reef. Villages such as Paje, Jambiani and Matemwe each have their own character, from kite-surfing hubs to quiet fishing communities.
+
+Understand the tides. On the east coast the sea can retreat hundreds of metres at low tide. It is the perfect time to walk out to the reef, watch seaweed farmers at work and explore rock pools. Plan swims around high tide.
+
+When to go. The dry seasons from June to October and from December to February offer the most reliable weather. The long rains arrive in April and May.
+
+Getting around. Most hotels arrange transfers from the airport in about an hour. Local dala-dala minibuses are cheap and lively; taxis are best agreed in advance.
+
+Respect local customs. Zanzibar is predominantly Muslim. Cover shoulders and knees when you leave the beach, and ask before photographing people.
+
+Combine a few beach days with a night or two in Stone Town to experience the island's spice markets, carved doors and rooftop sunsets.`,
+  },
+  {
+    slug: "the-slow-beach-day",
+    title: "The Slow Beach Day: Why Doing Less Makes Better Memories",
+    category: "TRAVELING",
+    image: "/images/destinations/golden-coast.jpg",
+    imageAlt: "Waves rolling onto a golden beach seen from above",
+    publishedAt: "2025-02-10T09:00:00Z",
+    authorName: "Travify Team",
+    excerpt:
+      "We pack our holidays with activities, then come home exhausted. Here is the case for the unplanned, unhurried day at the beach.",
+    content: `We often plan holidays the way we plan work weeks: every slot filled, every sight ticked off. Yet the moments guests remember most are rarely on the itinerary.
+
+Leave one day in every four completely empty. No tours, no alarms. Let the weather and your mood decide. Some of the best discoveries happen when you are not looking for them.
+
+Arrive early, leave late. Beaches are at their most beautiful in the first and last hours of daylight, when the sand is cool, the light is soft and the crowds are gone.
+
+Put the phone away. Take a few photos, then put it in your bag. You will remember the day more vividly when you experience it rather than document it.
+
+Eat where the locals eat. A grilled fish at a beach shack or a fresh coconut from a vendor often beats a reservation at the best-reviewed restaurant in town.
+
+Slow travel is not about doing nothing; it is about having the space to notice everything.`,
+  },
+  {
+    slug: "respectful-travel-local-customs",
+    title: "Respectful Travel: Local Customs Worth Learning Before You Go",
+    category: "CULTURE",
+    image: "/images/destinations/paris.avif",
+    imageAlt: "Paris skyline with the Eiffel Tower at dusk",
+    publishedAt: "2024-11-18T09:00:00Z",
+    authorName: "Travify Team",
+    excerpt:
+      "A little cultural knowledge goes a long way. These simple habits help you connect with the places you visit and the people who live there.",
+    content: `Good travellers leave a place a little better than they found it. Learning a few local customs before you go is one of the easiest ways to do that.
+
+Learn the greetings. "Bonjour", "Hej", "Jambo": a greeting in the local language opens doors. In France, for example, it is considered rude to start a conversation in a shop without saying "bonjour" first.
+
+Dress for the place, not only the weather. Religious sites in many countries ask visitors to cover shoulders and knees. Carry a light scarf and you will always be ready.
+
+Mind the table. Tipping customs vary widely: generous in the United States, included in the bill across much of Europe, and sometimes not expected at all. A quick check saves awkward moments.
+
+Ask before you photograph people. A smile and a gesture towards your camera is usually enough, and a "no" should always be respected.
+
+Spend locally. Choose family-run guesthouses, local guides and neighbourhood restaurants so your money supports the communities you are visiting.`,
+  },
+];
+
+export const testimonials = [
+  {
+    quote:
+      "Traveling alone was something I used to fear, but it turned out to be the most empowering experience of my life",
+    author: "Jake Danielson",
+    role: "Guest",
+    avatar: "/images/people/jake-danielson.jpg",
+    rating: 5,
+    sortOrder: 0,
+  },
+  {
+    quote: "It is only in adventure that some people succeed in knowing themselves – in finding themselves",
+    author: "Andre Gide",
+    role: null,
+    avatar: "/images/people/andre-gide.jpg",
+    rating: 5,
+    sortOrder: 1,
+  },
+  {
+    quote: "Travel makes one modest. You see what a tiny place you occupy in the world",
+    author: "Gustave Flaubert",
+    role: null,
+    avatar: "/images/people/gustave-flaubert.jpg",
+    rating: 4.5,
+    sortOrder: 2,
+  },
+];

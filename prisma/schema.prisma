@@ -1,0 +1,284 @@
+// Travify data model
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------
+
+/// USER: traveller account. EDITOR: manages content and bookings. ADMIN: full access incl. users & settings.
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+
+enum Landscape {
+  BEACH
+  MOUNTAIN
+  LAKE
+  ISLAND
+  FJORD
+  COASTLINE
+  CITY
+  COUNTRYSIDE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PostCategory {
+  TRAVELING
+  CULTURE
+  GUIDES
+}
+
+// ---------------------------------------------------------------
+// Accounts & sessions
+// ---------------------------------------------------------------
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions      Session[]
+  bookings      Booking[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+/// Server-side session. Only a SHA-256 hash of the cookie token is stored.
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------
+
+model Destination {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  title        String
+  location     String
+  country      String
+  landscape    Landscape
+  summary      String
+  description  String
+  image        String
+  imageAlt     String?
+  /// Starting price per person, in whole US dollars.
+  priceFrom    Int?
+  durationDays Int?
+  featured     Boolean   @default(false)
+  published    Boolean   @default(true)
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  bookings Booking[]
+
+  @@index([published, featured, sortOrder])
+  @@index([landscape])
+}
+
+/// "Top Stay Picks" shown on the home page.
+model Stay {
+  id            String   @id @default(cuid())
+  /// Short catalogue code shown on the card, e.g. "005".
+  code          String   @unique
+  name          String
+  location      String
+  description   String
+  image         String
+  imageAlt      String?
+  /// Price per night, in whole US dollars.
+  pricePerNight Int?
+  published     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([published, sortOrder])
+}
+
+model Post {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  title       String
+  excerpt     String
+  content     String
+  image       String
+  imageAlt    String?
+  category    PostCategory @default(TRAVELING)
+  authorName  String?
+  published   Boolean      @default(true)
+  publishedAt DateTime     @default(now())
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([published, publishedAt])
+  @@index([category])
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  author    String
+  role      String?
+  avatar    String?
+  /// 1 – 5, in steps of 0.5
+  rating    Float    @default(5)
+  published Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+// ---------------------------------------------------------------
+// Customer interactions
+// ---------------------------------------------------------------
+
+model Booking {
+  id             String        @id @default(cuid())
+  /// Human friendly reference, e.g. TRV-7KQ2M9
+  reference      String        @unique
+  destinationId  String?
+  destination    Destination?  @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  stayId         String?
+  stay           Stay?         @relation(fields: [stayId], references: [id], onDelete: SetNull)
+  /// Snapshot of the booked item's name, kept even if the item is deleted later.
+  itemTitle      String
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName       String
+  email          String
+  phone          String?
+  travelDate     DateTime      @db.Date
+  guests         Int           @default(1)
+  /// Number of nights (stays only)
+  nights         Int?
+  message        String?
+  /// Snapshot of the unit price at booking time (per person or per night), USD.
+  unitPrice      Int?
+  estimatedTotal Int?
+  status         BookingStatus @default(PENDING)
+  adminNote      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([userId])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("footer")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------
+// Platform
+// ---------------------------------------------------------------
+
+/// Images uploaded from the admin panel. Stored in the database so they persist
+/// on any host (including serverless platforms without a writable disk).
+model Media {
+  id           String   @id @default(cuid())
+  filename     String
+  mimeType     String
+  size         Int
+  data         Bytes
+  uploadedById String?
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+/// Single-row table (id = 1) with editable site-wide settings.
+model SiteSettings {
+  id             Int      @id @default(1)
+  contactEmail   String
+  contactPhone   String
+  contactAddress String
+  facebookUrl    String?
+  twitterUrl     String?
+  instagramUrl   String?
+  linkedinUrl    String?
+  updatedAt      DateTime @updatedAt
+}
+
+/// Fixed-window rate limiting buckets (login, sign-up, bookings, newsletter).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
