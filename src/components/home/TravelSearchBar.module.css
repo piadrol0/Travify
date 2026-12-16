@@ -136,3 +136,9 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 380px) {
+  .bar {
+    grid-template-columns: 1fr;
+  }
+}

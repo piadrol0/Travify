@@ -11,14 +11,14 @@
   --tv-navy: #143d81;
   --tv-sky: #65c8ff;
   --tv-ice: #eff9ff;
-  --tv-accent: rgb(0, 145, 255); /* "Traveling" tags */
+  --tv-accent: #0075d4; /* "Traveling" tags (original rgb(0,145,255), deepened for WCAG AA contrast) */
   --tv-badge: rgb(28, 69, 192); /* notification badge */
   --tv-info: #0dcaf0; /* hero "See More" outline */
   --tv-star: rgb(226, 204, 35);
 
   --tv-ink: #111111;
   --tv-text: #212529;
-  --tv-muted: rgb(127, 127, 127);
+  --tv-muted: #6c6c6c; /* original rgb(127,127,127), darkened for WCAG AA contrast */
   --tv-soft: #b5b5b5;
   --tv-line: rgb(241, 241, 241);
   --tv-line-strong: rgb(209, 209, 209);
@@ -298,6 +298,31 @@ button:disabled {
   to {
     opacity: 1;
   }
+}
+
+/* Swiper pagination: 24px touch targets with the original small dot look */
+.swiper-pagination-bullet {
+  position: relative;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 2px !important;
+  background: transparent !important;
+  opacity: 1 !important;
+}
+
+.swiper-pagination-bullet::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #000;
+  opacity: 0.22;
+  transition: opacity 0.2s var(--tv-ease), transform 0.2s var(--tv-ease);
+}
+
+.swiper-pagination-bullet-active::after {
+  opacity: 0.9;
+  transform: scale(1.15);
 }
 
 /* Native <dialog> backdrop used by modals */

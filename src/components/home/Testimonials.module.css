@@ -6,9 +6,6 @@
   padding-bottom: 40px !important;
 }
 
-.swiper :global(.swiper-pagination-bullet-active) {
-  background: var(--tv-ink);
-}
 
 .quote {
   display: flex;

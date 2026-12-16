@@ -174,7 +174,7 @@ test.describe("forms", () => {
 
   test("guest can book a destination from the home carousel", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Book Sunset Cruise in White Haven Beach" }).click();
+    await page.getByRole("button", { name: "Booking Now for Sunset Cruise in White Haven Beach" }).click();
     const dialog = page.getByRole("dialog", { name: "Book Sunset Cruise in White Haven Beach" });
     await expect(dialog).toBeVisible();
 
@@ -198,7 +198,7 @@ test.describe("forms", () => {
 
   test("guest can book a stay with nights", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Book Hotel Senggigi" }).click();
+    await page.getByRole("button", { name: "Book this stay at Hotel Senggigi" }).click();
     const dialog = page.getByRole("dialog", { name: "Book Hotel Senggigi" });
     await dialog.getByLabel("Full name").fill("Stay Guest");
     await dialog.getByLabel("Email").fill(uniqueEmail("stay"));

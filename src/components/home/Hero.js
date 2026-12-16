@@ -24,7 +24,7 @@ export default function Hero() {
             Explore The World With Travify
           </h1>
           <Link href="/destinations" className={`tv-btn tv-btn-outline-info ${styles.cta}`}>
-            See More
+            See More<span className="sr-only"> destinations</span>
           </Link>
         </div>
       </div>

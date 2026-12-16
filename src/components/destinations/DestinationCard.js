@@ -37,9 +37,8 @@ export default function DestinationCard({ destination, defaultDate, headingLevel
         <BookButton
           className={styles.book}
           item={{ kind: "destination", id: d.id, title: d.title, unitPrice: d.priceFrom, defaultDate }}
-          aria-label={`Book ${d.title}`}
         >
-          Booking Now
+          Booking Now<span className="sr-only"> for {d.title}</span>
         </BookButton>
         <Link href={href} className={styles.more} aria-label={`View details for ${d.title}`}>
           <FaArrowRightLong aria-hidden="true" />

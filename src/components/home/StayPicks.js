@@ -59,9 +59,8 @@ export default function StayPicks({ stays }) {
                 <BookButton
                   className={`tv-link-arrow ${styles.book}`}
                   item={{ kind: "stay", id: stay.id, title: stay.name, unitPrice: stay.pricePerNight }}
-                  aria-label={`Book ${stay.name}`}
                 >
-                  Book this stay <FaArrowRightLong aria-hidden="true" />
+                  Book this stay<span className="sr-only"> at {stay.name}</span> <FaArrowRightLong aria-hidden="true" />
                 </BookButton>
               </div>
             </article>

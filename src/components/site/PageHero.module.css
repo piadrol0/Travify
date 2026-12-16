@@ -30,7 +30,6 @@
 .text {
   max-width: 760px;
   margin-top: auto;
-  animation: tv-fade-up 0.5s var(--tv-ease) both;
 }
 
 .crumbs {

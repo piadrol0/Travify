@@ -37,7 +37,6 @@
   width: 40%;
   margin-top: 120px;
   padding: 20px;
-  animation: tv-fade-up 0.6s var(--tv-ease) both;
 }
 
 .title {
