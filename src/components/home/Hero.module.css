@@ -1,0 +1,116 @@
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.background {
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* Soft top gradient so the header stays legible over bright skies (very subtle). */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  z-index: 1;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.22), transparent);
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 50px;
+}
+
+.note {
+  width: 40%;
+  margin-top: 120px;
+  padding: 20px;
+  animation: tv-fade-up 0.6s var(--tv-ease) both;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--tv-font-display);
+  font-size: 70px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.868);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
+}
+
+.cta {
+  width: 200px;
+  min-height: 44px;
+  margin-top: 16px;
+  border-radius: var(--tv-radius);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+@media (max-width: 1199.98px) {
+  .title {
+    font-size: 65px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .content {
+    padding: 50px 30px;
+  }
+  .note {
+    width: 55%;
+    padding: 0;
+  }
+  .title {
+    font-size: 50px;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 40px 20px;
+  }
+  .note {
+    width: 75%;
+    margin-top: 100px;
+  }
+  .title {
+    font-size: 46px;
+  }
+  .cta {
+    width: 170px;
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 32px 20px;
+  }
+  .note {
+    width: 100%;
+    margin-top: 90px;
+  }
+  .title {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .title {
+    font-size: 34px;
+  }
+}

@@ -1,0 +1,142 @@
+.box {
+  position: relative;
+  min-width: 0;
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  border-radius: 24px;
+  background-color: rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  transition:
+    background-color 0.2s var(--tv-ease),
+    box-shadow 0.2s var(--tv-ease);
+}
+
+.form:focus-within {
+  background-color: rgba(0, 0, 0, 0.26);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 46px;
+  padding-left: 6px;
+  font-size: 16px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px 0 2px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-family: var(--tv-font-display);
+  font-size: 0.95rem;
+}
+
+.input::placeholder {
+  color: #fff;
+  opacity: 0.9;
+}
+
+.input::-webkit-search-cancel-button {
+  filter: invert(1);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  overflow: hidden;
+  border-radius: var(--tv-radius-lg);
+  background: #fff;
+  color: var(--tv-text);
+  box-shadow: var(--tv-shadow-lg);
+  animation: tv-fade-up 0.18s var(--tv-ease);
+}
+
+.list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.list:empty {
+  display: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--tv-radius);
+  text-decoration: none;
+  color: inherit;
+}
+
+.active {
+  background: var(--tv-ice);
+}
+
+.optionIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tv-surface-alt);
+  color: var(--tv-primary);
+}
+
+.optionLabel {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.optionMeta {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--tv-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 14px 16px 4px;
+  color: var(--tv-muted);
+  font-size: 0.9rem;
+}
+
+.all {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--tv-line);
+  background: #fff;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tv-primary);
+}
+
+.all:hover {
+  background: var(--tv-surface-alt);
+}

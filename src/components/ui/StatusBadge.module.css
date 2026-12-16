@@ -1,0 +1,68 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: #eef0f3;
+  color: #3d4451;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pending {
+  background: #fff6e0;
+  color: #8a5a00;
+}
+
+.confirmed {
+  background: #e6f0ff;
+  color: #1a4fb0;
+}
+
+.completed {
+  background: #e3f5eb;
+  color: #17663b;
+}
+
+.cancelled {
+  background: #fdecec;
+  color: #a12a2a;
+}
+
+.active,
+.published {
+  background: #e3f5eb;
+  color: #17663b;
+}
+
+.inactive,
+.draft {
+  background: #eef0f3;
+  color: #5c6370;
+}
+
+.admin {
+  background: #ede7ff;
+  color: #5a32b5;
+}
+
+.editor {
+  background: #e6f0ff;
+  color: #1a4fb0;
+}
+
+.user {
+  background: #eef0f3;
+  color: #3d4451;
+}

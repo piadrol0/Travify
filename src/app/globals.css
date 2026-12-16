@@ -1,0 +1,307 @@
+/*
+ * Travify global styles.
+ * Component styles live in CSS Modules next to each component; only tokens,
+ * base element styles and a few shared utilities belong here.
+ */
+
+:root {
+  /* Brand palette (taken from the original Travify UI) */
+  --tv-primary: #216ce7; /* login card / primary actions */
+  --tv-primary-dark: #1a56b8;
+  --tv-navy: #143d81;
+  --tv-sky: #65c8ff;
+  --tv-ice: #eff9ff;
+  --tv-accent: rgb(0, 145, 255); /* "Traveling" tags */
+  --tv-badge: rgb(28, 69, 192); /* notification badge */
+  --tv-info: #0dcaf0; /* hero "See More" outline */
+  --tv-star: rgb(226, 204, 35);
+
+  --tv-ink: #111111;
+  --tv-text: #212529;
+  --tv-muted: rgb(127, 127, 127);
+  --tv-soft: #b5b5b5;
+  --tv-line: rgb(241, 241, 241);
+  --tv-line-strong: rgb(209, 209, 209);
+  --tv-surface: #ffffff;
+  --tv-surface-alt: #f7f8fa;
+
+  --tv-success: #198754;
+  --tv-danger: #d63a3a;
+  --tv-warning: #b7791f;
+
+  --tv-radius-sm: 8px;
+  --tv-radius: 12px;
+  --tv-radius-lg: 16px;
+  --tv-radius-xl: 24px;
+
+  --tv-shadow-sm: 1px 1px 5px rgb(243, 243, 243);
+  --tv-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --tv-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.16);
+
+  --tv-font-display: Verdana, Geneva, Tahoma, sans-serif;
+  --tv-font-ui: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --tv-font-brand: var(--font-poppins), "Segoe UI", system-ui, sans-serif;
+
+  --tv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --tv-page-width: 85%;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  overflow-x: hidden;
+  color: var(--tv-text);
+  background: var(--tv-surface);
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+[role="button"],
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tv-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(33, 108, 231, 0.18);
+}
+
+/* ---------------------------------------------------------------
+ * Shared utilities
+ * ------------------------------------------------------------- */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--tv-radius);
+  background: var(--tv-primary);
+  color: #fff;
+  text-decoration: none;
+  transition: top 0.2s var(--tv-ease);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Buttons (replace the subset of Bootstrap buttons the original site used) */
+.tv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--tv-radius);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  background: transparent;
+  color: inherit;
+  transition:
+    background-color 0.2s var(--tv-ease),
+    color 0.2s var(--tv-ease),
+    border-color 0.2s var(--tv-ease),
+    box-shadow 0.2s var(--tv-ease),
+    transform 0.2s var(--tv-ease);
+}
+
+.tv-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tv-btn:disabled {
+  opacity: 0.6;
+}
+
+.tv-btn-primary {
+  background: var(--tv-primary);
+  color: #fff;
+}
+.tv-btn-primary:hover:not(:disabled) {
+  background: var(--tv-primary-dark);
+  color: #fff;
+}
+
+.tv-btn-dark {
+  background: #111;
+  color: #fff;
+}
+.tv-btn-dark:hover:not(:disabled) {
+  background: #2b2b2b;
+  color: #fff;
+}
+
+.tv-btn-outline {
+  border-color: var(--tv-line-strong);
+  color: var(--tv-text);
+  background: #fff;
+}
+.tv-btn-outline:hover:not(:disabled) {
+  border-color: #999;
+  background: var(--tv-surface-alt);
+}
+
+.tv-btn-outline-info {
+  border-color: var(--tv-info);
+  color: #fff;
+}
+.tv-btn-outline-info:hover {
+  background: var(--tv-info);
+  color: #000;
+}
+
+.tv-btn-outline-light {
+  border-color: #f8f9fa;
+  color: #f8f9fa;
+}
+.tv-btn-outline-light:hover {
+  background: #f8f9fa;
+  color: #000;
+}
+
+.tv-btn-danger {
+  background: var(--tv-danger);
+  color: #fff;
+}
+.tv-btn-danger:hover:not(:disabled) {
+  background: #b92f2f;
+  color: #fff;
+}
+
+.tv-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--tv-ink);
+  text-decoration: none;
+}
+.tv-link-arrow svg {
+  transition: transform 0.2s var(--tv-ease);
+}
+.tv-link-arrow:hover svg {
+  transform: translateX(4px);
+}
+
+/* Form messages shared by site and admin */
+.tv-field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--tv-danger);
+}
+
+.tv-alert {
+  padding: 12px 14px;
+  border-radius: var(--tv-radius);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.tv-alert-error {
+  background: #fdecec;
+  color: #8a1f1f;
+  border: 1px solid #f5c2c2;
+}
+.tv-alert-success {
+  background: #e8f6ee;
+  color: #135c37;
+  border: 1px solid #b9e3cb;
+}
+.tv-alert-info {
+  background: var(--tv-ice);
+  color: var(--tv-navy);
+  border: 1px solid #cfe8fb;
+}
+
+.tv-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tv-spin 0.7s linear infinite;
+}
+
+@keyframes tv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tv-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Native <dialog> backdrop used by modals */
+dialog::backdrop {
+  background: rgba(10, 18, 34, 0.55);
+  backdrop-filter: blur(2px);
+}

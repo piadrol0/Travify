@@ -1,0 +1,22 @@
+.recommended {
+  scroll-margin-top: 24px;
+}
+
+.sectionTitle {
+  width: 80%;
+  margin: 40px auto 30px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+@media (max-width: 1199.98px) {
+  .sectionTitle {
+    width: 92%;
+  }
+}
+
+@media (max-width: 640px) {
+  .sectionTitle {
+    width: calc(100% - 32px);
+  }
+}

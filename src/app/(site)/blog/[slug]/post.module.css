@@ -1,0 +1,86 @@
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 0;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--tv-accent);
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.article {
+  width: min(820px, calc(100% - 32px));
+  margin: 48px auto 0;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--tv-radius-lg);
+}
+
+.coverImg {
+  object-fit: cover;
+}
+
+.lead {
+  margin: 32px 0 24px;
+  font-family: var(--tv-font-display);
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: var(--tv-ink);
+}
+
+.body {
+  margin-bottom: 32px;
+}
+
+.body p {
+  margin: 0 0 20px;
+  font-size: 1.08rem;
+  line-height: 1.8;
+  color: #333;
+}
+
+.related {
+  width: var(--tv-page-width);
+  margin: 64px auto 0;
+}
+
+.related h2 {
+  margin: 0 0 24px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.relatedGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+@media (max-width: 640px) {
+  .related {
+    width: calc(100% - 32px);
+  }
+  .lead {
+    font-size: 1.12rem;
+  }
+}

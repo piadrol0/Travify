@@ -1,0 +1,138 @@
+.section {
+  margin: 50px 0 0;
+}
+
+.swiper {
+  padding-bottom: 40px !important;
+}
+
+.swiper :global(.swiper-pagination-bullet-active) {
+  background: var(--tv-ink);
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.circles {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 90px;
+  margin: 20px auto 50px;
+}
+
+.c1,
+.c2 {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #cbcbcb;
+}
+
+.c1 {
+  position: absolute;
+  left: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.text {
+  width: 45%;
+  margin: 0 auto;
+}
+
+.text p {
+  margin: 0;
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #1a1a1a;
+}
+
+.stars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 250px;
+  margin: 50px auto;
+}
+
+.s1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.starRow {
+  display: inline-flex;
+  gap: 5px;
+  color: var(--tv-star);
+}
+
+.score,
+.author {
+  font-family: sans-serif;
+  color: #000;
+}
+
+.score {
+  font-size: 0.9rem;
+}
+
+.author {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 1199.98px) {
+  .text {
+    width: 60%;
+  }
+  .text p {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .text {
+    width: 70%;
+  }
+  .text p {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 756px) {
+  .text {
+    width: 85%;
+  }
+  .text p {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 468px) {
+  .text {
+    width: 92%;
+  }
+  .text p {
+    font-size: 21px;
+  }
+  .stars {
+    margin: 32px auto;
+  }
+}

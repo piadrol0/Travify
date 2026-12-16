@@ -1,0 +1,38 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 40px 0 0;
+}
+
+.item {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tv-line-strong);
+  border-radius: var(--tv-radius);
+  background: #fff;
+  color: var(--tv-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s var(--tv-ease),
+    border-color 0.2s var(--tv-ease);
+}
+
+a.item:hover {
+  border-color: var(--tv-ink);
+}
+
+.current {
+  border-color: var(--tv-ink);
+  background: var(--tv-ink);
+  color: #fff;
+}
+
+.disabled {
+  opacity: 0.4;
+}
