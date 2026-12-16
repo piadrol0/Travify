@@ -41,6 +41,12 @@
     box-shadow 0.15s var(--tv-ease);
 }
 
+select.control {
+  height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 textarea.control {
   min-height: 96px;
   resize: vertical;

@@ -19,6 +19,15 @@ export async function rateLimit(key, limit, windowSeconds) {
   return { ok: count <= limit, remaining: Math.max(0, limit - count), retryAfter };
 }
 
+/**
+ * Per-IP limits can be scaled with RATE_LIMIT_IP_MULTIPLIER (default 1), e.g. when many users
+ * share one IP behind a corporate NAT, or for the end-to-end test suite which runs from one IP.
+ */
+export function ipLimit(limit) {
+  const m = Number(process.env.RATE_LIMIT_IP_MULTIPLIER || 1);
+  return Math.max(1, Math.round(limit * (Number.isFinite(m) && m > 0 ? m : 1)));
+}
+
 export async function resetRateLimit(key) {
   await prisma.rateLimit.deleteMany({ where: { key } });
 }

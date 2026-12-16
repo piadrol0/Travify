@@ -17,12 +17,11 @@ const emptyToUndefined = (v) => {
   return t === "" ? undefined : t;
 };
 
-const text = (min, max, label) =>
-  z
-    .string({ error: `${label} is required.` })
-    .trim()
-    .min(min, min <= 1 ? `${label} is required.` : `${label} must be at least ${min} characters.`)
-    .max(max, `${label} must be at most ${max} characters.`);
+const text = (min, max, label) => {
+  let schema = z.string({ error: `${label} is required.` }).trim().min(1, `${label} is required.`);
+  if (min > 1) schema = schema.min(min, `${label} must be at least ${min} characters.`);
+  return schema.max(max, `${label} must be at most ${max} characters.`);
+};
 
 const optionalText = (max, label) =>
   z.preprocess(emptyToUndefined, z.string().max(max, `${label} must be at most ${max} characters.`).optional());

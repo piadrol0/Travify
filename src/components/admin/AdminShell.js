@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  MdDashboard,
+  MdEventNote,
+  MdPlace,
+  MdHotel,
+  MdArticle,
+  MdFormatQuote,
+  MdMarkEmailRead,
+  MdPeople,
+  MdSettings,
+  MdHistory,
+  MdMenu,
+  MdClose,
+  MdOpenInNew,
+  MdLogout,
+} from "react-icons/md";
+import logo from "@/assets/logo.svg";
+import { logoutAction } from "@/app/actions/auth";
+import { ROLE_LABELS } from "@/lib/constants";
+import styles from "./Admin.module.css";
+
+const NAV = [
+  { href: "/admin", label: "Dashboard", Icon: MdDashboard, exact: true },
+  { href: "/admin/bookings", label: "Bookings", Icon: MdEventNote, badgeKey: "pending" },
+  { href: "/admin/destinations", label: "Destinations", Icon: MdPlace },
+  { href: "/admin/stays", label: "Stays", Icon: MdHotel },
+  { href: "/admin/posts", label: "Blog posts", Icon: MdArticle },
+  { href: "/admin/testimonials", label: "Testimonials", Icon: MdFormatQuote },
+  { href: "/admin/subscribers", label: "Subscribers", Icon: MdMarkEmailRead },
+  { href: "/admin/users", label: "Users", Icon: MdPeople, adminOnly: true },
+  { href: "/admin/settings", label: "Site settings", Icon: MdSettings, adminOnly: true },
+  { href: "/admin/activity", label: "Activity log", Icon: MdHistory },
+];
+
+export default function AdminShell({ user, pendingCount = 0, children }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- close mobile nav after navigation
+    setOpen(false);
+  }, [pathname]);
+
+  const items = NAV.filter((n) => !n.adminOnly || user.role === "ADMIN");
+  const isActive = (n) => (n.exact ? pathname === n.href : pathname === n.href || pathname.startsWith(`${n.href}/`));
+
+  return (
+    <div className={styles.shell}>
+      <a href="#admin-main" className="skip-link">
+        Skip to content
+      </a>
+      <header className={styles.mobileBar}>
+        <button type="button" className={styles.menuBtn} onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}>
+          <MdMenu aria-hidden="true" />
+        </button>
+        <Link href="/admin" className={styles.mobileLogo} aria-label="Travify admin home">
+          <Image src={logo} alt="Travify" unoptimized />
+        </Link>
+        <span className={styles.mobileTag}>Admin</span>
+      </header>
+
+      {open && <div className={styles.scrim} onClick={() => setOpen(false)} aria-hidden="true" />}
+
+      <aside className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`} aria-label="Admin navigation">
+        <div className={styles.sideTop}>
+          <Link href="/admin" className={styles.logo} aria-label="Travify admin home">
+            <Image src={logo} alt="Travify" unoptimized />
+          </Link>
+          <button type="button" className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close navigation">
+            <MdClose aria-hidden="true" />
+          </button>
+        </div>
+        <nav>
+          <ul className={styles.nav}>
+            {items.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} className={styles.navLink} aria-current={isActive(n) ? "page" : undefined}>
+                  <n.Icon aria-hidden="true" />
+                  <span>{n.label}</span>
+                  {n.badgeKey === "pending" && pendingCount > 0 && (
+                    <span className={styles.navBadge} aria-label={`${pendingCount} pending`}>
+                      {pendingCount}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className={styles.sideBottom}>
+          <Link href="/" className={styles.navLink} target="_blank" rel="noopener">
+            <MdOpenInNew aria-hidden="true" />
+            <span>View website</span>
+          </Link>
+          <div className={styles.me}>
+            <span className={styles.avatar} aria-hidden="true">
+              {user.name
+                .split(" ")
+                .map((p) => p[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()}
+            </span>
+            <span className={styles.meText}>
+              <strong>{user.name}</strong>
+              <small>{ROLE_LABELS[user.role]}</small>
+            </span>
+          </div>
+          <form action={logoutAction}>
+            <button type="submit" className={`${styles.navLink} ${styles.logout}`}>
+              <MdLogout aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <main id="admin-main" className={styles.main}>
+        {children}
+      </main>
+    </div>
+  );
+}

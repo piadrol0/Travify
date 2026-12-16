@@ -3,7 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { parseForm, subscribeSchema } from "@/lib/validation";
-import { rateLimit } from "@/lib/rate-limit";
+import { ipLimit, rateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
 import { logActivity } from "@/lib/audit";
 
@@ -15,7 +15,7 @@ export async function subscribeAction(_prevState, formData) {
     return { ok: false, error: parsed.fieldErrors.email || "Enter a valid email address.", email: parsed.values.email };
   }
   const ip = await getClientIp();
-  const limit = await rateLimit(`subscribe:ip:${ip}`, 10, 60 * 60);
+  const limit = await rateLimit(`subscribe:ip:${ip}`, ipLimit(10), 60 * 60);
   if (!limit.ok) {
     return { ok: false, error: "Too many attempts. Please try again later.", email: parsed.values.email };
   }

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { createSession, destroySession } from "@/lib/session";
 import { getDummyHash, hashPassword, verifyPassword } from "@/lib/password";
 import { loginSchema, parseForm, signupSchema } from "@/lib/validation";
-import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { ipLimit, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { logActivity } from "@/lib/audit";
@@ -30,7 +30,7 @@ export async function loginAction(_prevState, formData) {
 
   const ip = await getClientIp();
   const [byIp, byEmail] = await Promise.all([
-    rateLimit(`login:ip:${ip}`, 30, 15 * 60),
+    rateLimit(`login:ip:${ip}`, ipLimit(30), 15 * 60),
     rateLimit(`login:email:${email}`, 8, 15 * 60),
   ]);
   if (!byIp.ok || !byEmail.ok) {
@@ -69,7 +69,7 @@ export async function signupAction(_prevState, formData) {
   const { name, email, password, next } = parsed.data;
 
   const ip = await getClientIp();
-  const limit = await rateLimit(`signup:ip:${ip}`, 5, 60 * 60);
+  const limit = await rateLimit(`signup:ip:${ip}`, ipLimit(10), 60 * 60);
   if (!limit.ok) {
     return { error: "Too many accounts created from this network. Please try again later.", values };
   }

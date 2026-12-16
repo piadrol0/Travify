@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { bookingSchema, parseForm } from "@/lib/validation";
-import { rateLimit } from "@/lib/rate-limit";
+import { ipLimit, rateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
 import { generateBookingReference } from "@/lib/tokens";
 import { logActivity } from "@/lib/audit";
@@ -23,7 +23,7 @@ export async function createBookingAction(_prevState, formData) {
   const data = parsed.data;
 
   const ip = await getClientIp();
-  const limit = await rateLimit(`booking:ip:${ip}`, 8, 30 * 60);
+  const limit = await rateLimit(`booking:ip:${ip}`, ipLimit(8), 30 * 60);
   if (!limit.ok) {
     return { ok: false, error: "You have sent several booking requests in a short time. Please try again a little later.", values: parsed.values };
   }
