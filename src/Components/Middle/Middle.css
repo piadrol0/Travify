@@ -304,23 +304,12 @@
   }
 }
 @media (min-width: 468px) and (max-width: 576px) {
-  .three{
-    display: none !important;
-  }
     .about p{
     font-size: 15px;
 
   }
-  .about form {
-    margin-left: 5px;
-    width: 400px;
-  }
   .about h4 {
     font-size: 30px;
-  }
-  h1#footer {
-    display: none !important;
-    font-size: 12px;
   }
   .tweet .h2 {
     width: 500px;
@@ -384,22 +373,9 @@
 @media (max-width: 468px) {
   .about p{
     font-size: 16px;
-    width: 60%;
-
   }
   .about h4 {
     font-size: 30px;
-  }
-  .about form {
-    margin-left: 5px;
-    width: 310px;
-  }
-  .three {
-    display: none !important ;
-  }
-  h1#footer {
-    font-size: 16px;
-    display: none;
   }
   .tweet .h2 {
     font-size: 20px;
@@ -460,7 +436,7 @@
   border-radius: 24px;
   height: 500px;
   margin: 100px auto 40px;
-  background-image: url(./Aerial\ Beach\ Surf\ Scene.png);
+  background-image: url(./Aerial\ Beach\ Surf\ Scene.webp);
   background-size: cover;
   background-position: left;
   display: flex;
@@ -514,6 +490,12 @@
     text-align: justify;
     margin-top: 30px;
   }
+  > .about-status {
+    min-height: 24px;
+    margin-top: 12px;
+    padding: 0 35px;
+    color: white;
+  }
 }
 
 .tweet {
@@ -525,7 +507,7 @@
   justify-content: center;
   text-align: center;
   height: 1000px;
-  background-image: url(./Serene\ Maritime\ Symphony.png);
+  background-image: url(./Serene\ Maritime\ Symphony.webp);
   background-repeat: no-repeat;
   background-size: cover;
   background-position: 50% 90%;
@@ -691,5 +673,53 @@ h1#footer {
     width: 45%;
     margin: 0 auto;
     font-size: 50px;
+  }
+}
+@media (min-width: 576.02px) and (max-width: 900px) {
+  .three {
+    flex-wrap: wrap;
+    > .op1 {
+      width: 280px;
+    }
+  }
+}
+@media (max-width: 576px) {
+  .about {
+    height: auto;
+    min-height: 500px;
+    padding: 40px 20px;
+    > h4 {
+      padding-left: 0;
+    }
+    > p {
+      width: 100%;
+      padding-left: 0;
+      text-align: left;
+    }
+    > form {
+      width: 100%;
+      margin: 30px 0 0;
+      > input {
+        min-width: 0;
+      }
+    }
+    > .about-status {
+      padding: 0;
+    }
+  }
+  .textt {
+    width: 85%;
+    padding-left: 0;
+  }
+  h1#footer {
+    width: 100%;
+    margin-top: 60px;
+    font-size: 28px;
+  }
+  .three {
+    flex-direction: column;
+  }
+  .quote > h1 {
+    width: 80%;
   }
 }

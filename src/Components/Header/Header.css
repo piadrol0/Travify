@@ -222,10 +222,17 @@
   .content .row1 > img {
     width: 120px;
     cursor: pointer;
-    display: none;
+  }
+  .content > .row1 {
+    gap: 16px;
+  }
+  .content > .row1 > .input {
+    flex: 1;
+    min-width: 0;
   }
   .content .search {
-    width: 250px;
+    flex: 1;
+    min-width: 0;
     outline: none !important;
     background-color: #00000024;
     border-radius: 0 24px 24px 0;
@@ -235,7 +242,7 @@
     height: 46px;
   }
   .note {
-    width: 40%;
+    width: 70%;
     padding: 0px;
 
     > button {
@@ -263,12 +270,21 @@
     padding: 50px 20px;
   }
   .content .row1 > img {
-    width: 100px;
-    display: none;
+    width: 120px;
     cursor: pointer;
   }
+  /* Logo and icons share the first row, search gets its own */
+  .content > .row1 {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .content > .row1 > .input {
+    order: 1;
+    width: 100%;
+  }
   .content .search {
-    width: 100px;
+    flex: 1;
+    min-width: 0;
     outline: none !important;
     background-color: #00000024;
     border-radius: 0 24px 24px 0;
@@ -278,7 +294,7 @@
     height: 46px;
   }
   .note {
-    width: 40%;
+    width: 85%;
     padding: 0px;
 
     > button {

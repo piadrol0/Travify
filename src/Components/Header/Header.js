@@ -36,7 +36,7 @@ const Headers = () => {
         </div>
         <div className="content">
           <div className="row1">
-            <img src={image1} alt="" />
+            <img src={image1} alt="Travify" />
             <div className="input">
               <div className="logosearch">{<FaSearch />}</div>
               <input
@@ -59,7 +59,7 @@ const Headers = () => {
           </div>
           <div className="row2">
             <div className="note">
-              <h1 id="travify">Explore The Word With Travify</h1>
+              <h1 id="travify">Explore The World With Travify</h1>
               <Link  to='../Login'  >
               <Button variant="outline-info" className="text-white" id="Link">See More</Button>
               </Link>

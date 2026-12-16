@@ -30,7 +30,7 @@ const Options = () => {
                 <div className="circle">
                   <FaUser />
                 </div>
-                <h1>Profesional Tour Guide</h1>
+                <h1>Professional Tour Guide</h1>
                 <p className="col-12">
                   Lorem ipsum dolor sit amet consectetur adipisicing elit.
                   Perspiciatis eligendi minus sapiente ut quas ipsum

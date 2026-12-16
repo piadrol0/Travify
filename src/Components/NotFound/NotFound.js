@@ -1,6 +1,5 @@
 import "./NotFound.css";
-import Icon from "@mui/material/Icon";
-import Typography from "@mui/material/Typography";
+import { Link } from "react-router-dom";
 import SentimentVeryDissatisfiedIcon from "@mui/icons-material/SentimentVeryDissatisfied";
 const NotFound = () => {
   return (
@@ -14,7 +13,8 @@ const NotFound = () => {
             <h1>404 Not Found</h1>
         </div>
         <div className="part3404">
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Praesentium, natus! Magni obcaecati quasi officiis in modi, dolores voluptas adipisci neque quis architecto quibusdam maxime ex aliquid consequatur. Dolores, ab eaque?</p>
+            <p>The page you're looking for doesn't exist or may have moved.</p>
+            <Link to="/" className="btn btn-outline-light">Back to home</Link>
         </div>
       </div>
       </div>

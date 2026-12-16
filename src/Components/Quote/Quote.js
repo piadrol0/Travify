@@ -26,8 +26,8 @@ import { IoStarHalfSharp, IoStarSharp } from "react-icons/io5";
 const twitt = [
   {
     id: 1,
-    note: "Raveling alone was something i used to fear, but it turned out to be the most empowering experience of my life ",
-    Acc: "Jake Danielson, Guess",
+    note: "Traveling alone was something I used to fear, but it turned out to be the most empowering experience of my life ",
+    Acc: "Jake Danielson, Guest",
     image: user,
     Score: 5.0,
   },
@@ -53,8 +53,9 @@ const Quote = () => {
         spaceBetween={30}
         centeredSlides={true}
         autoplay={{
-          delay: 1500,
+          delay: 6000,
           disableOnInteraction: false,
+          pauseOnMouseEnter: true,
         }}
         pagination={{
           clickable: true,
@@ -83,7 +84,7 @@ const Quote = () => {
                 <p id="star">{twitt[0].Score}</p>
               </div>
               <div className="s2">
-                <p id="star2">Jake Danielson, Guess</p>
+                <p id="star2">Jake Danielson, Guest</p>
               </div>
             </div>
           </div>
