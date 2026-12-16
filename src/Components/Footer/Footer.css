@@ -58,62 +58,6 @@
     margin-left: 30px;
   }
 }
-@media (max-width: 576px) and (min-width: 468px) {
-    .footer .part3 #ul{
-    width: 300px !important;
-  }
-  .footer .p3 {
-    display: none !important;
-  }
-  .footer .p1 > h1 {
-    font-size: 20px !important;
-    > span {
-      font-size: 20px;
-    }
-  }
-  .footer {
-    height: 500px !important;
-  }
-  .footer .part2 {
-    margin-left: 30px;
-    width: 150px;
-    height: 150px !important;
-  }
-  .footer .part1 {
-    font-size: 20px !important ;
-  }
-}
-@media (max-width: 468px) {
-  .footer .part3 #ul{
-    width: 300px !important;
-  }
-  .footer {
-    height: 500px !important;
-  }
-  .footer .p2{
-    display: none;
-  }
-  .footer .part2 {
-    margin-left: 30px;
-    width: 150px;
-    height: 150px !important;
-  }
-  .footer .part1 {
-    font-size: 20px !important ;
-  }
-  .footer .p1 > h1 {
-    font-size: 16px !important;
-    > span {
-      font-size: 16px;
-    }
-  }
-  .footer .p3 {
-    display: none !important;
-  }
-  .footer {
-    height: 500px !important;
-  }
-}
 .footer {
   width: 80%;
   background-color: black;
@@ -212,6 +156,64 @@
         width: 100%;
         object-fit: cover;
         border-radius: 12px;
+      }
+    }
+  }
+}
+@media (max-width: 575.98px) {
+  .footer {
+    flex-direction: column;
+    padding: 40px 24px;
+    > .lefttt,
+    > .righttt {
+      width: 100%;
+    }
+    > .lefttt {
+      > .part1 {
+        width: 100%;
+        margin: 0;
+        font-size: 24px;
+      }
+      > .part2 {
+        width: 100%;
+        height: 180px;
+        margin: 24px 0 0;
+      }
+      > .part3 > #ul {
+        width: 100%;
+        max-width: 260px;
+        margin: 24px 0 0;
+        padding: 0;
+      }
+    }
+    > .righttt {
+      > .p1 {
+        width: 100%;
+        margin: 40px 0 0;
+        > h1 {
+          font-size: 20px;
+        }
+      }
+      > .p2 {
+        width: 100%;
+        margin: 24px 0 0;
+        > ul#p2 {
+          margin: 0;
+          padding: 0;
+        }
+      }
+      > .p3 {
+        width: 100%;
+        margin: 32px 0 0;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 24px 32px;
+        > ul#footerul {
+          height: auto;
+          margin: 0;
+          padding: 0;
+        }
       }
     }
   }

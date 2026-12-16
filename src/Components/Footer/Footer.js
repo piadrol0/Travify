@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { IoMail } from "react-icons/io5";
 import "./Footer.css";
 import img4 from "./m1.jpg";
@@ -8,6 +9,14 @@ import {
   FaTwitter,
 } from "react-icons/fa6";
 const Footer = () => {
+  const [submitted, setSubmitted] = useState(false);
+
+  // There is no mailing list backend yet, so nothing is sent or stored.
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setSubmitted(true);
+  };
+
   return (
     <>
       <div className="about">
@@ -17,11 +26,21 @@ const Footer = () => {
           Lorem ipsum dolor sit amet consectetur adipisicing elit. Consequuntur
           sint consectetur quaerat modi, aut inventore
         </p>
-        <form>
+        <form onSubmit={handleSubmit}>
           <IoMail />
-          <input type="text" name="" placeholder="Enter Your Email" id="" />
-          <button>Submit</button>
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter Your Email"
+            aria-label="Email address"
+            autoComplete="email"
+            required
+          />
+          <button type="submit">Submit</button>
         </form>
+        <div className="about-status" role="status">
+          {submitted && "Thanks! Email sign-up isn't live yet, but it's coming soon."}
+        </div>
       </div>
       <div className="footer">
         <div className="lefttt">
@@ -65,7 +84,7 @@ const Footer = () => {
               <li>General</li>
               <li>Home</li>
               <li>About Us</li>
-              <li>How Its Work</li>
+              <li>How It Works</li>
             </ul>
             <ul id="footerul">
               <li>About</li>

@@ -14,8 +14,8 @@ import Option from "../Options/Options";
 const twitts = [
   {
     id: 1,
-    note: "Raveling alone was something i used to fear, but it turned out to be the most empowering experience of my life ",
-    Acc: "Jake Danielson, Guess",
+    note: "Traveling alone was something I used to fear, but it turned out to be the most empowering experience of my life ",
+    Acc: "Jake Danielson, Guest",
     image: user,
     Score: 5.0,
   },
@@ -39,19 +39,19 @@ const allData = [
     id: 1,
     image: img5,
     Date: "12Sep2025",
-    caption: "5 Reason Why Solo Travel Is The Best Gift You Can Give Your Self",
+    caption: "5 Reasons Why Solo Travel Is The Best Gift You Can Give Yourself",
   },
   {
     id: 2,
     image: img4,
     Date: "20July2025",
-    caption: "5 Reason Why Solo Travel Is The Best Gift You Can Give Your Self",
+    caption: "5 Reasons Why Solo Travel Is The Best Gift You Can Give Yourself",
   },
   {
     id: 3,
     image: img3,
     Date: "10Feb2025",
-    caption: "5 Reason Why Solo Travel Is The Best Gift You Can Give Your Self",
+    caption: "5 Reasons Why Solo Travel Is The Best Gift You Can Give Yourself",
   },
 ];
 const Middle = () => {
@@ -71,7 +71,7 @@ const Middle = () => {
           <div className="rightt">
             <p id="first">-005 <img src={img2} className="image-mob" alt="" /> </p>
             <p id="sec">
-              <span id="bold">Hoter Senggigi -</span>start enjoying clean beaches and get
+              <span id="bold">Hotel Senggigi -</span>start enjoying clean beaches and get
               more beautiful views
             </p>
           </div>
