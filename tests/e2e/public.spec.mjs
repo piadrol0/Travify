@@ -123,7 +123,8 @@ test.describe("navigation and search", () => {
     await search.fill("australia");
     await search.press("Enter");
     await expect(page).toHaveURL(/\/destinations\?q=australia/);
-    await expect(page.getByText("2 destinations match your search")).toBeVisible();
+    await expect(page.getByText("3 destinations match your search")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Sydney Harbour Highlights" })).toBeVisible();
   });
 
   test("boarding-pass trip finder filters by landscape and keeps the chosen date", async ({ page }) => {
@@ -133,7 +134,8 @@ test.describe("navigation and search", () => {
     await page.getByLabel("When").fill(isoDate(30));
     await page.getByRole("button", { name: "Find trips" }).click();
     await expect(page).toHaveURL(/landscape=beach/);
-    await expect(page.getByText("2 destinations match your search")).toBeVisible();
+    await expect(page.getByText("4 destinations match your search")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Balos Lagoon and West Crete" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Sunset Cruise in White Haven Beach" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Golden Coast Surf & Sand" })).toBeVisible();
     // Active filters can be removed one by one.
@@ -145,7 +147,8 @@ test.describe("navigation and search", () => {
     await page.goto("/");
     await page.getByRole("link", { name: /^Fjord/ }).click();
     await expect(page).toHaveURL(/landscape=fjord/);
-    await expect(page.getByText("1 destination match your search")).toBeVisible();
+    await expect(page.getByText("2 destinations match your search")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Milford Sound and Fiordland" })).toBeVisible();
     await page.getByRole("link", { name: "All landscapes" }).click();
     await expect(page).not.toHaveURL(/landscape=/);
     await expect(page.getByText(/^\d+ destinations$/)).toBeVisible();

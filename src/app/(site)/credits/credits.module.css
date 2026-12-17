@@ -34,6 +34,11 @@
   font-size: var(--fs-sm);
 }
 
+.list li.stacked {
+  flex-direction: column;
+  gap: 2px;
+}
+
 .by {
   color: var(--tv-muted);
 }

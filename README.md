@@ -46,7 +46,7 @@ sections and colour story are kept, and every button, form and link does somethi
 | Testimonials | Quote carousel with ratings, dots, arrow keys and swipe. It rotates once through the quotes and stops, pauses on hover and focus, and stays still for reduced motion |
 | Reach out anytime | Newsletter sign-up stored in the database, with success and error states |
 | Footer | Contact details and social links editable from the admin panel, navigation to every section (shop, culture notes, tutorials, checklists, glossary, FAQ), privacy notice, photo credits and the *Designed & Developed by Ravand* credit (opens ravand.dev in a new tab) |
-| Destinations | 30 trips in 20 countries (trips without a photo stay hidden drafts, see the [content update](#december-2026-content-update)). Search, landscape filter chips, a country filter (`?country=`), sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
+| Destinations | 30 trips in 20 countries (see the [content update](#december-2026-content-update)). Search, landscape filter chips, a country filter (`?country=`), sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
 | Stays | `/stays` listing and a page per stay (`/stays/<slug>`) with amenities, guest capacity, nightly price and the same booking card and phone booking bar |
 | Booking | Validated booking requests (destinations and stays) with nights × price estimates for stays, reference numbers such as `TRV-7KQ2M9`, a boarding-pass confirmation and rate limiting |
 | Accounts | Sign up, sign in, *My account* with bookings, cancellation of pending requests, notifications, profile and password change |
@@ -354,10 +354,10 @@ tests/unit, tests/e2e   automated tests
   `prisma/seed-destinations-2026-12.mjs`; no migration is needed.
 - Run `npm run db:seed`. It adds the trips once per database and records that in the activity log, so a trip
   deleted in the admin panel later is not added back. Slugs that already exist are skipped.
-- Each trip expects its photo at the path in its `image` field (`public/images/destinations/<name>.jpg`). A trip whose
-  photo is missing is added as a hidden draft. Add the photos (about 2000 px wide) and run `npm run db:seed` again:
-  drafts whose photo is now in place are published, unless someone edited them in the admin panel. You can also
-  upload a photo and publish a draft from the admin panel. Add each photographer to `src/lib/credits.js`.
+- Each trip has its photo in `public/images/destinations/` (freely licensed photos from Wikimedia Commons, 1920 px
+  wide, credited on `/credits`). If a trip's photo file is missing, the seed adds that trip as a hidden draft;
+  running `npm run db:seed` again once the file is in place publishes it, unless someone edited the trip in the
+  admin panel.
 - The admin destination form suggests the country names already in use, so filters and culture notes stay consistent.
 
 ### Redesign upgrade notes
@@ -374,9 +374,11 @@ tests/unit, tests/e2e   automated tests
 ## Photo credits
 
 Photo and font credits are listed on the `/credits` page (source: `src/lib/credits.js`). The new stay and story
-photographs come from the Freepik stock library under its free license, which requires the attribution shown there;
-keep that page (or another visible credit) if you reuse them. The remaining photographs were supplied with the
-original Travify project.
+photographs come from the Freepik stock library under its free license, which requires the attribution shown there.
+The 22 destination photos added in December 2026 come from Wikimedia Commons under Creative Commons licenses
+(mostly CC BY-SA, one CC0); each entry names the photographer and links the photo and its license. Keep that page
+(or another visible credit) if you reuse any of them. The remaining photographs were supplied with the original
+Travify project.
 
 ---
 
