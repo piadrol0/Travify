@@ -3,9 +3,10 @@
 Travify is a travel website where visitors discover hand-picked destinations, top stays and travel stories,
 and send booking requests that the Travify team manages from a secure admin panel.
 
-This branch is the second-generation version of the site: the original Create React App single page
-was migrated to **Next.js 16 (App Router)** with a PostgreSQL backend. The original look and layout
-are kept, and every button, form and link now does something.
+The original Create React App single page was migrated to **Next.js 16 (App Router)** with a PostgreSQL
+backend, and then redesigned: a calmer, more premium visual system, new professional photography, dedicated
+pages for stays, assisted password recovery and an admin panel that works on phones. The original structure,
+sections and colour story are kept, and every button, form and link does something.
 
 ---
 
@@ -13,6 +14,7 @@ are kept, and every button, form and link now does something.
 
 - [Features](#features)
 - [Tech stack](#tech-stack)
+- [Design system](#design-system)
 - [Getting started](#getting-started)
 - [Environment variables](#environment-variables)
 - [Scripts](#scripts)
@@ -22,6 +24,7 @@ are kept, and every button, form and link now does something.
 - [Project structure](#project-structure)
 - [Security](#security)
 - [Migration notes](#migration-notes)
+- [Photo credits](#photo-credits)
 - [Known limitations](#known-limitations)
 
 ---
@@ -32,20 +35,23 @@ are kept, and every button, form and link now does something.
 
 | Area | What it does |
 | --- | --- |
-| Header | Live search with suggestions (destinations + stories), contact link, notification bell with unread count, slide-in menu with account actions |
-| Hero | “Explore The World With Travify” with a *See More* link to all destinations |
-| Trip finder | *City or address · Add Dates · Landscape Type* → filtered destination results (the chosen date pre-fills bookings) |
-| Recommended Destination | Carousel of featured destinations from the database; *Booking Now* opens the booking dialog, the arrow opens the detail page |
-| Elevate Your Adventures | Feature highlights (copy in `src/lib/site.js`) |
-| Top Stay Picks | Interactive card deck (previous / next / keyboard) with *Book this stay* |
-| Stories | Latest blog posts; full blog with categories, search and pagination |
-| Testimonials | Auto-playing quote carousel with ratings |
-| Reach Out Anytime | Newsletter / contact sign-up stored in the database |
-| Footer | Contact details and social links editable from the admin panel, real navigation links |
-| Destinations | Search, landscape filter, sorting, pagination, detail pages with booking card and related trips |
+| Header | Transparent over photo heroes, solid on scroll and on light pages; live search with destination, stay and story suggestions (a full-screen search sheet on phones), notification bell with unread count, account menu, slide-in menu drawer |
+| Hero | “Explore The World With Travify” over full-bleed photography, with a link to every destination |
+| Trip finder | A boarding-pass style finder (*Where · When · Landscape*) that leads to filtered destination results; the chosen date pre-fills bookings |
+| Recommended destinations | Swipeable scroll-snap carousel of featured destinations with previous / next buttons, *Book now* and a link to each detail page |
+| Browse by landscape | Photo tiles for each landscape type with live trip counts |
+| Elevate your adventures | Feature highlights (copy in `src/lib/site.js`) |
+| Top stay picks | Interactive card deck (previous / next buttons and arrow keys) linking to each stay page and *Book this stay* |
+| Stories | Latest stories; full stories page with a featured story, categories, search and pagination |
+| Testimonials | Quote carousel with ratings, dots, arrow keys, swipe and a pause control (also pauses on hover and focus, and stays still for reduced motion) |
+| Reach out anytime | Newsletter sign-up stored in the database, with success and error states |
+| Footer | Contact details and social links editable from the admin panel, real navigation links, photo credits |
+| Destinations | Search, landscape filter chips, sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
+| Stays | `/stays` listing and a page per stay (`/stays/<slug>`) with amenities, guest capacity, nightly price and the same booking card and phone booking bar |
+| Booking | Validated booking requests (destinations and stays) with nights × price estimates for stays, reference numbers such as `TRV-7KQ2M9`, a boarding-pass confirmation and rate limiting |
 | Accounts | Sign up, sign in, *My account* with bookings, cancellation of pending requests, notifications, profile and password change |
-| Booking | Validated booking requests (destinations and stays) with reference numbers such as `TRV-7KQ2M9`, estimated totals and rate limiting |
-| System pages | 404 page in the original style, error boundaries, SEO metadata, Open Graph image, sitemap, robots, web manifest |
+| Password recovery | *Forgot password?* creates a request for the team; an administrator issues a one-time link valid for 24 hours, which the traveller uses to choose a new password (see [Known limitations](#known-limitations)) |
+| System pages | Redesigned 404 and error pages with a way back home, error boundaries, SEO metadata, Open Graph image, sitemap (destinations, stays and stories), robots, web manifest, `/credits` |
 
 **Admin panel** (`/admin`) — see [Admin panel](#admin-panel).
 
@@ -55,9 +61,37 @@ are kept, and every button, form and link now does something.
 
 - **Next.js 16** (App Router, Server Components, Server Actions, Turbopack) and **React 19**, written in JavaScript
 - **PostgreSQL** with **Prisma 7** (`@prisma/adapter-pg` driver adapter)
-- **Zod** for validation, **Swiper** for carousels, **react-icons**, Bootstrap *reboot* only (the rest of Bootstrap, MUI, Emotion, styled-components, GSAP and Tailwind were unused and have been removed)
-- CSS Modules per component with shared design tokens in `src/app/globals.css`; Poppins is self-hosted with `next/font`
+- **Zod** for validation, **react-icons**, Bootstrap *reboot* only (the rest of Bootstrap, MUI, Emotion, styled-components, GSAP and Tailwind were unused and have been removed)
+- Carousels are native CSS scroll-snap and a few lines of React; the Swiper library was removed in the redesign to cut
+  the home page's JavaScript
+- CSS Modules per component with shared design tokens in `src/app/globals.css`; Poppins (interface) and Newsreader
+  (long-form reading) are self-hosted with `next/font/local`
 - Tests: Node's built-in test runner (unit) and Playwright (end-to-end)
+
+---
+
+## Design system
+
+All visual decisions live as CSS custom properties in `src/app/globals.css`, so pages and the admin panel share one identity.
+
+- **Colour:** Deep Sea `#10213d` (text, dark surfaces), Lagoon `#216ce7` (actions, links, focus), Sky `#65c8ff` (highlights
+  on dark backgrounds) and Mist `#f2f6fa` (quiet surfaces), with semantic success, warning and danger tones. Text and
+  interactive colours meet WCAG AA contrast.
+- **Type:** Poppins for headings and interface text on a fluid scale (`clamp()`), Newsreader for story and destination
+  body copy, where long reading benefits from a serif.
+- **Shape and depth:** pill-shaped buttons (`tv-btn-primary`, `-secondary`, `-ghost`, `-light`), a small radius scale
+  (8–28 px) and three shadow levels, used by importance rather than on everything.
+- **Motif:** the boarding pass. The trip finder, booking confirmation, catalogue codes and the 404 page use a ticket with
+  a perforated stub, a nod to the logo's aeroplane.
+- **States:** every control has hover, `:focus-visible`, active and disabled styles; forms show inline errors with
+  `aria-invalid`/`aria-describedby`, pending buttons and success messages; lists have designed empty states.
+- **Mobile first:** layouts are built from 320 px up; buttons are 48 px tall (40 px in compact toolbars) and icon
+  buttons 44 px; dialogs become bottom sheets on phones; and no page scrolls sideways (checked automatically at 320,
+  390, 768, 1024 and 1440 px).
+- **Motion:** short transitions that answer an action (menus, dialogs, the stay deck). The testimonial rotation can be
+  paused, stops while it has keyboard focus, and is off for people who prefer reduced motion.
+- **Photography:** one ratio per component (4:3 destination and stay cards, 16:11 story cards, full-bleed heroes),
+  served through `next/image` with responsive sizes; only above-the-fold images are preloaded.
 
 ---
 
@@ -141,11 +175,12 @@ No secrets are hard-coded. `.env` is git-ignored; `.env.example` documents every
 npm test
 ```
 
-Covers password hashing, validation schemas, safe redirects, CSV escaping, formatting and admin list helpers.
+Covers password hashing, validation schemas (including password recovery and stay amenities), safe redirects,
+CSV escaping, formatting and admin list helpers.
 
 ### End-to-end tests
 
-The Playwright suite (42 tests) runs against a production build on port 3100 and a **separate database**:
+The Playwright suite (55 tests) runs against a production build on port 3100 and a **separate database**:
 
 ```bash
 createdb travify_test                       # or create it in your PostgreSQL tool
@@ -159,23 +194,27 @@ but the tests do create users, bookings and content, so never point `TEST_DATABA
 For a perfectly clean run, use a fresh empty database. Playwright uses its own browser download
 (`npx playwright install chromium` the first time).
 
-What is covered: every public page (status, title, console errors, broken images, horizontal overflow at 320/768/1440 px),
-search and suggestions, filters, sorting, pagination, stay deck, menu drawer, notifications, newsletter, guest and stay
-bookings with validation, sign-up/sign-in/sign-out, password change, booking cancellation, login rate limiting, open-redirect
-protection, admin access control (anonymous, traveller, editor, admin), user deactivation revoking sessions, destination
-CRUD with image upload, posts, testimonials, stays visibility, booking status workflow with traveller notification,
-CSV exports, subscribers, site settings and the activity log.
+What is covered: every public and auth page (status, title, console errors, broken images, horizontal overflow at
+320/390/768/1024/1440 px), header states, search and suggestions on desktop and in the phone search sheet, the trip finder,
+landscape tiles, filters, sorting, pagination, stories search, the stay deck, stay pages, menu drawer, notifications,
+newsletter, guest and stay bookings with validation and the phone booking bar, sign-up/sign-in/sign-out, password
+show/hide, password change, the full password recovery journey (request, admin-issued link, reset, link reuse and made-up
+links), booking cancellation, login rate limiting, open-redirect protection, admin access control (anonymous, traveller,
+editor, admin), user deactivation revoking sessions, destination CRUD with image upload, stay creation with amenities,
+stories, testimonials, stays visibility, booking status workflow with traveller notification, CSV exports, subscribers,
+site settings and the activity log.
 
 ---
 
 ## Admin panel
 
-Open `/admin` (the menu drawer also links to it for staff). Roles:
+Open `/admin` (the account menu and menu drawer link to it for staff). The panel uses the same design system as the
+website; on phones the sidebar becomes a drawer and tables turn into stacked cards, so every module works on a phone. Roles:
 
 | Role | Access |
 | --- | --- |
 | **Traveller** (`USER`) | Website account only (`/account`). |
-| **Editor** (`EDITOR`) | Dashboard, bookings (view/update), destinations, stays, blog posts, testimonials, subscribers, activity log. |
+| **Editor** (`EDITOR`) | Dashboard, bookings (view/update), destinations, stays, stories, testimonials, subscribers, activity log. |
 | **Administrator** (`ADMIN`) | Everything above plus users, site settings and deleting bookings. |
 
 Modules:
@@ -185,12 +224,14 @@ Modules:
 - **Bookings** — search (reference, guest, email, trip), status filter, sortable columns, pagination, CSV export, detail page
   with guest/trip data, status workflow (Pending → Confirmed / Cancelled / Completed), internal notes and history.
   Signed-in travellers receive an in-app notification on every status change.
-- **Destinations / Stays / Blog posts / Testimonials** — create, edit, delete (with confirmation), publish/hide,
+- **Destinations / Stays / Stories / Testimonials** — create, edit, delete (with confirmation), publish/hide,
   featured flag, ordering, image upload (JPEG, PNG, WebP, AVIF, GIF ≤ 5 MB, verified by file signature).
-  Changes appear on the website immediately (cache tags are invalidated on save).
+  Destinations have highlights and *What's included* lists; stays have a page address (slug), description,
+  amenities and maximum guests. Changes appear on the website immediately (cache tags are invalidated on save).
 - **Subscribers** — search, CSV export, removal.
-- **Users** (admin) — create team members, change roles, reset passwords, deactivate (signs the user out everywhere), delete.
-  You cannot demote or delete yourself, and the last active administrator is protected.
+- **Users** (admin) — create team members, change roles, set passwords, issue one-time password reset links
+  (open requests from *Forgot password?* are counted in the sidebar and can be filtered), deactivate (signs the user out
+  everywhere), delete. You cannot demote or delete yourself, and the last active administrator is protected.
 - **Site settings** (admin) — contact email, phone, address and social profile URLs shown in the footer.
 - **Activity log** — audit trail of admin changes and important website events.
 
@@ -220,17 +261,17 @@ so content edits invalidate every instance immediately (otherwise other instance
 
 ```
 prisma/                 schema, migrations, seed (seed-data.mjs holds the initial content)
-public/images/          destination, stay, blog and people images
+public/images/          destination, stay, story and people photography
 scripts/                create-admin.mjs
 src/
   app/
-    (site)/             public pages: home, destinations, blog, about, account
-    (auth)/             login, signup
+    (site)/             public pages: home, destinations, stays, blog, about, account, credits
+    (auth)/             login, signup, forgot-password, reset-password
     admin/              admin panel pages and _actions (Server Actions)
     actions/            public Server Actions (auth, booking, newsletter, account)
     api/                me, search, media, health, admin CSV exports
-  assets/               logo, hero and section images, Poppins font files
-  components/           site, home, destinations, blog, booking, account, admin, ui
+  assets/               logo, hero and section images, Poppins and Newsreader font files
+  components/           site, home, destinations, stays, blog, booking, account, auth, admin, system, ui
   lib/                  db, session/auth, validation, rate limiting, data queries, helpers
   proxy.js              /Login redirect + optimistic auth redirects
 tests/unit, tests/e2e   automated tests
@@ -254,6 +295,9 @@ tests/unit, tests/e2e   automated tests
 - Security headers: Content-Security-Policy, X-Frame-Options/frame-ancestors, Referrer-Policy, Permissions-Policy, HSTS (production).
 - Open-redirect protection for `?next=` after login; guest bookings are never attached to accounts by email
   (email ownership is not verified).
+- Password recovery never reveals whether an email has an account (same message, rate limited per IP and per email).
+  Reset links are random 256-bit tokens stored hashed, valid once for 24 hours, replaced when a new link is issued,
+  and using one signs the account out everywhere.
 
 ---
 
@@ -267,7 +311,29 @@ tests/unit, tests/e2e   automated tests
   layout fixes at tablet widths, the login page now uses Poppins as its CSS intended, and two colours were deepened slightly
   to meet WCAG AA contrast (`rgb(127,127,127)` → `#6c6c6c` for muted text, `rgb(0,145,255)` → `#0075d4` for category tags).
 - Placeholder (lorem ipsum) copy was replaced with real copy; marketing text lives in `src/lib/site.js`, catalogue content in the database.
-- Lighthouse (mobile emulation, production build): home 96–97 performance / 100 accessibility / 100 best practices / 100 SEO; destinations, blog and about 92–96 / 100 / 100 / 100; CLS 0 on all audited pages.
+- Lighthouse after the migration (mobile emulation, production build, before the redesign): home 96–97 performance / 100 accessibility / 100 best practices / 100 SEO; destinations, blog and about 92–96 / 100 / 100 / 100; CLS 0 on all audited pages.
+- Lighthouse after the redesign (same setup, two runs per page): accessibility 100 and best practices 100 on every audited page;
+  SEO 100 except the sign-in page, which is deliberately `noindex`. Performance: home 81–86 (the hero now hydrates an
+  interactive trip finder, stay deck and two carousels), destinations 90, destination and stay pages 92–96, stays 91–96,
+  stories 91–96, about 88–94, sign-in 98–99. CLS stays at or below 0.001.
+
+### Redesign upgrade notes
+
+- Two migrations add stay pages, destination highlights and password recovery: run `npm run db:deploy`.
+- Then run `npm run db:seed`. Besides filling empty tables it backfills the new fields (stay slugs, amenities,
+  highlights) and switches seeded stays and stories that still use the original low-resolution photos to the new
+  photography. Rows whose image you changed in the admin panel are never touched.
+- Public pages are cached; after seeding, restart the server or wait up to an hour for the new content to appear.
+- The original image files are kept in `public/images` so older deployments keep working until they are re-seeded.
+
+---
+
+## Photo credits
+
+Photo and font credits are listed on the `/credits` page (source: `src/lib/credits.js`). The new stay and story
+photographs come from the Freepik stock library under its free license, which requires the attribution shown there;
+keep that page (or another visible credit) if you reuse them. The remaining photographs were supplied with the
+original Travify project.
 
 ---
 
@@ -277,8 +343,10 @@ These need external services or business decisions and are intentionally **not**
 
 - **Email delivery** is not configured. Booking updates reach signed-in travellers as in-app notifications; staff can
   email guests from the booking page (`mailto:`). Adding an email provider (e.g. Resend, Postmark, SES) would enable
-  confirmation emails and self-service password reset.
+  confirmation emails and fully self-service password reset.
 - **Payments** are not part of the flow: bookings are requests that the team confirms, as stated on the site.
-- **Password reset** for travellers is done by an administrator (Users → reset password) until email is configured.
+- **Password recovery is assisted:** without email delivery, a request from *Forgot password?* appears in the admin
+  panel, where an administrator creates a one-time link and sends it to the traveller (the panel offers an
+  *Email link* button that opens the team's mail app).
 - **Social links** are hidden until their URLs are entered in *Site settings* (the original placeholders pointed nowhere).
 - The logo file (`src/assets/logo.svg`) renders the wordmark as “Travyl”; replace the asset if that is not intended.

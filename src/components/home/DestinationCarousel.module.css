@@ -1,5 +1,4 @@
 .section {
-  overflow: hidden;
   padding-top: clamp(56px, 7vw, 96px);
 }
 
@@ -9,17 +8,61 @@
   gap: 8px;
 }
 
-.swiper {
-  overflow: visible !important;
+/*
+ * On phones and tablets the track bleeds into the container gutter so the next card peeks in at the screen edge,
+ * while the first card still lines up with the heading (scroll-padding keeps snapping aligned).
+ */
+.track {
+  --per-view: 1.12;
+  --gap: 16px;
+  display: flex;
+  gap: var(--gap);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 28px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
 }
 
-/* The section clips overflowing slides at the viewport edge, not at the container. */
+.track::-webkit-scrollbar {
+  display: none;
+}
+
 .slide {
-  height: auto !important;
+  flex: 0 0 calc((100% - var(--gap) * (var(--per-view) - 1)) / var(--per-view));
+  min-width: 0;
+  scroll-snap-align: start;
 }
 
 .empty {
   color: var(--tv-muted);
+}
+
+@media (min-width: 600px) {
+  .track {
+    --per-view: 2.1;
+    --gap: 20px;
+  }
+}
+
+/* Three whole cards on wide screens: the bleed shrinks to shadow room, smaller than the gap, so no partial card shows. */
+@media (min-width: 1000px) {
+  .track {
+    --per-view: 3;
+    --gap: 24px;
+    margin-inline: -8px;
+    padding-inline: 8px;
+    scroll-padding-inline: 8px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .track {
+    --gap: 28px;
+  }
 }
 
 @media (max-width: 600px) {

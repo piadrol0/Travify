@@ -14,8 +14,8 @@ export default function CreditsPage() {
       <PageHero title="Photo credits" subtitle="The people and projects behind the imagery and typefaces on this site." crumbs={[{ href: "/", label: "Home" }, { label: "Photo credits" }]} />
       <div className={`tv-container ${styles.wrap}`}>
         {PHOTO_CREDITS.map((group) => (
-          <section key={group.group} className={styles.section} aria-labelledby={`g-${group.group}`}>
-            <h2 id={`g-${group.group}`}>{group.group}</h2>
+          <section key={group.id} className={styles.section} aria-labelledby={`credits-${group.id}`}>
+            <h2 id={`credits-${group.id}`}>{group.group}</h2>
             {group.note && <p className={styles.note}>{group.note}</p>}
             <ul className={styles.list}>
               {group.items.map((item) =>

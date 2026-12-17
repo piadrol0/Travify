@@ -161,6 +161,19 @@ test.describe("navigation and search", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Amenities" })).toBeVisible();
   });
 
+  test("testimonial rotation can be paused and stays still for reduced motion", async ({ page }) => {
+    await page.goto("/");
+    const quotes = page.getByRole("region", { name: "What travellers say" });
+    await quotes.getByRole("button", { name: "Pause quote rotation" }).click();
+    await expect(quotes.getByRole("button", { name: "Play quote rotation" })).toBeVisible();
+    await quotes.getByRole("button", { name: "Play quote rotation" }).click();
+    await expect(quotes.getByRole("button", { name: "Pause quote rotation" })).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(quotes.getByRole("button", { name: "Play quote rotation" })).toBeVisible();
+  });
+
   test("mobile menu drawer opens, navigates and closes with Escape", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");

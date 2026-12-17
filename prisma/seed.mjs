@@ -65,6 +65,37 @@ async function backfillNewFields() {
   if (updated) console.log(`+ Backfilled new fields on ${updated} existing rows.`);
 }
 
+/**
+ * Photos replaced in the 2026 redesign. Rows that still show one of these seeded images
+ * switch to the new photo; images changed in the admin panel are left untouched.
+ */
+const RETIRED_IMAGES = [
+  "/images/stays/hotel-senggigi.jpg",
+  "/images/stays/island-villa.jpg",
+  "/images/stays/surf-lodge.jpg",
+  "/images/blog/zanzibar-dhow.jpg",
+  "/images/destinations/golden-coast.jpg",
+];
+
+async function upgradeSeedPhotos() {
+  let updated = 0;
+  for (const st of stays) {
+    const res = await prisma.stay.updateMany({
+      where: { slug: st.slug, image: { in: RETIRED_IMAGES, not: st.image } },
+      data: { image: st.image, imageAlt: st.imageAlt },
+    });
+    updated += res.count;
+  }
+  for (const p of posts) {
+    const res = await prisma.post.updateMany({
+      where: { slug: p.slug, image: { in: RETIRED_IMAGES, not: p.image } },
+      data: { image: p.image, imageAlt: p.imageAlt },
+    });
+    updated += res.count;
+  }
+  if (updated) console.log(`+ Updated photos on ${updated} existing rows.`);
+}
+
 async function main() {
   await prisma.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1, ...settings } });
   console.log("+ Site settings ready.");
@@ -74,6 +105,7 @@ async function main() {
   await seedIfEmpty("Posts", prisma.post, posts, (p) => ({ ...p, publishedAt: new Date(p.publishedAt) }));
   await seedIfEmpty("Testimonials", prisma.testimonial, testimonials);
   await backfillNewFields();
+  await upgradeSeedPhotos();
 }
 
 main()

@@ -607,36 +607,6 @@ button:disabled {
   }
 }
 
-/* ---------------------------------------------------------------
- * Third-party: Swiper pagination dots with 24px touch targets
- * ------------------------------------------------------------- */
-
-.swiper-pagination-bullet {
-  position: relative;
-  width: 24px !important;
-  height: 24px !important;
-  margin: 0 2px !important;
-  background: transparent !important;
-  opacity: 1 !important;
-}
-
-.swiper-pagination-bullet::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: var(--tv-deep);
-  opacity: 0.2;
-  transition:
-    opacity var(--tv-fast) var(--tv-ease),
-    transform var(--tv-fast) var(--tv-ease);
-}
-
-.swiper-pagination-bullet-active::after {
-  opacity: 0.9;
-  transform: scale(1.15);
-}
-
 /* Native <dialog> backdrop used by modals and the menu drawer */
 dialog::backdrop {
   background: rgba(10, 20, 38, 0.55);

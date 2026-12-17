@@ -1,18 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { A11y, Keyboard } from "swiper/modules";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
-import "swiper/css";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import styles from "./DestinationCarousel.module.css";
 
+/**
+ * A native scroll-snap carousel: swipe and trackpad scrolling come from the browser, the buttons page by whole cards,
+ * and Tab moves through the cards (the browser scrolls each one into view).
+ */
 export default function DestinationCarousel({ destinations, total }) {
-  const [swiper, setSwiper] = useState(null);
+  const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const sync = (s) => setEdges({ start: s.isBeginning, end: s.isEnd });
+
+  const sync = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const max = track.scrollWidth - track.clientWidth;
+    setEdges({ start: track.scrollLeft <= 2, end: track.scrollLeft >= max - 2 });
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(sync);
+    };
+    schedule();
+    track.addEventListener("scroll", schedule, { passive: true });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(track);
+    return () => {
+      cancelAnimationFrame(frame);
+      track.removeEventListener("scroll", schedule);
+      observer.disconnect();
+    };
+  }, [sync]);
+
+  const page = (direction) => {
+    const track = trackRef.current;
+    const first = track?.firstElementChild;
+    if (!first) return;
+    const style = getComputedStyle(track);
+    const gap = parseFloat(style.columnGap) || 0;
+    const visible = track.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const step = first.getBoundingClientRect().width + gap;
+    const perPage = Math.max(1, Math.floor((visible + gap) / step));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.scrollBy({ left: direction * perPage * step, behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
     <section className={`tv-section ${styles.section}`} aria-labelledby="recommended-title">
@@ -28,43 +67,29 @@ export default function DestinationCarousel({ destinations, total }) {
             <Link href="/destinations" className="tv-btn tv-btn-secondary tv-btn-sm">
               View all{total ? ` ${total}` : ""}
             </Link>
-            <button type="button" className="tv-icon-btn" aria-label="Previous destinations" disabled={edges.start} onClick={() => swiper?.slidePrev()}>
-              <IoChevronBack aria-hidden="true" />
-            </button>
-            <button type="button" className="tv-icon-btn" aria-label="Next destinations" disabled={edges.end} onClick={() => swiper?.slideNext()}>
-              <IoChevronForward aria-hidden="true" />
-            </button>
+            {destinations.length > 1 && (
+              <>
+                <button type="button" className="tv-icon-btn" aria-label="Previous destinations" disabled={edges.start} onClick={() => page(-1)}>
+                  <IoChevronBack aria-hidden="true" />
+                </button>
+                <button type="button" className="tv-icon-btn" aria-label="Next destinations" disabled={edges.end} onClick={() => page(1)}>
+                  <IoChevronForward aria-hidden="true" />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {destinations.length === 0 ? (
           <p className={styles.empty}>New destinations are being added — check back soon.</p>
         ) : (
-          <Swiper
-            modules={[Keyboard, A11y]}
-            slidesPerView={1.12}
-            spaceBetween={16}
-            breakpoints={{
-              600: { slidesPerView: 2.1, spaceBetween: 20 },
-              1000: { slidesPerView: 3, spaceBetween: 24 },
-              1280: { slidesPerView: 3, spaceBetween: 28 },
-            }}
-            keyboard={{ enabled: true, onlyInViewport: true }}
-            a11y={{ prevSlideMessage: "Previous destination", nextSlideMessage: "Next destination" }}
-            onSwiper={(s) => {
-              setSwiper(s);
-              sync(s);
-            }}
-            onSlideChange={sync}
-            onResize={sync}
-            className={styles.swiper}
-          >
+          <ul ref={trackRef} className={styles.track} aria-label="Recommended destinations">
             {destinations.map((d, i) => (
-              <SwiperSlide key={d.id} className={styles.slide}>
+              <li key={d.id} className={styles.slide}>
                 <DestinationCard destination={d} priority={i < 1} />
-              </SwiperSlide>
+              </li>
             ))}
-          </Swiper>
+          </ul>
         )}
       </div>
     </section>

@@ -111,14 +111,15 @@
   text-align: left;
 }
 
+/* The "Add dates" button imitates a placeholder; both use the AA muted tone so they match and stay readable. */
 .control::placeholder {
-  color: var(--tv-deep);
-  opacity: 0.55;
+  color: var(--tv-muted);
+  opacity: 1;
   font-weight: 400;
 }
 
 .fake {
-  color: rgba(16, 33, 61, 0.55);
+  color: var(--tv-muted);
   font-weight: 400;
 }
 
