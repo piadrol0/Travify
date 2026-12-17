@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #07333d;
+  --color-ink-soft: #46666e;
+  --color-lagoon: #0b6f79;
+  --color-lagoon-dark: #085660;
+  --color-shallows: #d3f1ee;
+  --color-foam: #eef9f8;
+  --color-sand: #f8e3da;
+  --color-buoy: #ffc845;
+  --color-buoy-dark: #f5b41c;
+  --color-line: #c4d9db;
+  --color-field: #6f8f96;
+  --color-alert: #a8321a;
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-semi), var(--font-barlow), ui-sans-serif, sans-serif;
+
+  --text-title: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-title--line-height: 1;
+  --text-heading: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+  --text-heading--line-height: 1.08;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold text-balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-semibold leading-tight transition-colors disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply bg-buoy text-ink hover:bg-buoy-dark;
+}
+
+@utility btn-quiet {
+  @apply border border-field bg-white text-ink hover:border-ink hover:bg-foam;
+}
+
+@utility link {
+  @apply font-semibold text-lagoon underline decoration-1 underline-offset-4 hover:text-ink hover:decoration-2;
+}
+
+@utility field {
+  @apply block min-h-12 w-full rounded-lg border border-field bg-white px-3.5 py-2.5 text-ink placeholder:text-ink-soft aria-invalid:border-2 aria-invalid:border-alert;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,70 +1,78 @@
-# Getting Started with Create React App
+# Travify
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A travel site built with Next.js: search destinations, request a booking, order from the shop, read the blog, and
+manage it all from an account or the admin page.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+You need Node.js 20.9 or newer.
 
-### `npm start`
+```bash
+npm install
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open http://localhost:3000. The database is created on first use at `data/travify.db`, so there is nothing else to set
+up.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+For production:
 
-### `npm test`
+```bash
+npm run build
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Become an admin
 
-### `npm run build`
+1. Create an account on the site.
+2. Run `npm run make-admin -- you@example.com`.
+3. Open `/admin` to confirm bookings, complete orders, answer messages and see newsletter sign-ups.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+If someone forgets their password, `npm run reset-password -- them@example.com` prints a temporary one.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Change the content
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Everything people read is in `src/content`. Photos are in `src/images`.
 
-### `npm run eject`
+| File | What it holds |
+| --- | --- |
+| `site.ts` | Email, phone, social media links, menus |
+| `destinations.ts` | Trips, prices, best months |
+| `stays.ts` | Places to stay, prices, number of rooms |
+| `posts.ts` | Blog articles |
+| `products.ts` | Shop items and prices |
+| `experiences.ts`, `culture.ts`, `glossary.ts`, `tutorials.ts`, `resources.ts` | The other pages |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+A new entry gets its own page, appears in search and is added to the sitemap. To show a social media account, set its
+`href` in `site.ts`. Until then, the icon opens the contact page.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Before going live
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+- **Prices and trip details are samples.** Check every one in `destinations.ts`, `stays.ts` and `products.ts`.
+- **No payments are taken.** Bookings and orders are requests. You arrange payment with the customer.
+- **No emails are sent.** Customers see updates on the site. Check `/admin` for new bookings and messages.
+- **Set `NEXT_PUBLIC_SITE_URL`** to the real address before building. See `.env.example`.
+- **Choose where the database lives.** The file in `data/` works on a server with a permanent disk. Services such as
+  Vercel don't keep files, so create a [Turso](https://turso.tech) database there and set `DATABASE_URL` and
+  `DATABASE_AUTH_TOKEN`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Checks
 
-## Learn More
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | Code style and common mistakes |
+| `npm run typecheck` | TypeScript |
+| `npm run check:links -- http://localhost:3000` | Follows every link on the running site and reports broken ones |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## How it is organised
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+src/app          Pages
+src/components   Shared parts of pages
+src/content      Text, prices and other content
+src/server       Database, sign-in, bookings, orders
+src/server/actions   What happens when a form is sent
+src/proxy.ts     Returns a 404 for addresses that don't exist
+scripts          Commands for the site owner
+Media            Original files that the site doesn't use
+```
