@@ -45,13 +45,19 @@ sections and colour story are kept, and every button, form and link does somethi
 | Stories | Latest stories; full stories page with a featured story, categories, search and pagination |
 | Testimonials | Quote carousel with ratings, dots, arrow keys, swipe and a pause control (also pauses on hover and focus, and stays still for reduced motion) |
 | Reach out anytime | Newsletter sign-up stored in the database, with success and error states |
-| Footer | Contact details and social links editable from the admin panel, real navigation links, photo credits |
+| Footer | Contact details and social links editable from the admin panel, navigation to every section (shop, culture notes, tutorials, checklists, glossary, FAQ), privacy notice and photo credits |
 | Destinations | Search, landscape filter chips, sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
 | Stays | `/stays` listing and a page per stay (`/stays/<slug>`) with amenities, guest capacity, nightly price and the same booking card and phone booking bar |
 | Booking | Validated booking requests (destinations and stays) with nights × price estimates for stays, reference numbers such as `TRV-7KQ2M9`, a boarding-pass confirmation and rate limiting |
 | Accounts | Sign up, sign in, *My account* with bookings, cancellation of pending requests, notifications, profile and password change |
 | Password recovery | *Forgot password?* creates a request for the team; an administrator issues a one-time link valid for 24 hours, which the traveller uses to choose a new password (see [Known limitations](#known-limitations)) |
-| System pages | Redesigned 404 and error pages with a way back home, error boundaries, SEO metadata, Open Graph image, sitemap (destinations, stays and stories), robots, web manifest, `/credits` |
+| Shop | `/shop` with category chips (bags, on the water, on the road) and a page per product (`/shop/<slug>`) with details, quantity and related gear. Products are managed in the admin panel |
+| Cart and orders | Cookie-based cart with quantity changes and removal, a header cart badge, and an order request form (nothing is charged online). Each order gets a reference such as `ORD-4FJ8KP` and its own page, which only the customer's account, the browser that placed it or the team can open. Signed-in customers see their orders in *My account*, can cancel pending ones and are notified of every status change |
+| Contact | `/contact` with a message form (topic, optional booking or order reference, spam trap, rate limit), the contact details from *Site settings* and shortcuts to the FAQ. Messages land in the admin inbox. Links such as *Ask a question* and *Ask about this order* open it with the topic and reference filled in |
+| Travel content | `/culture` (greetings, table manners and customs for every country Travify visits, linked to its trips and stays), `/glossary` (searchable travel terms), `/tutorials` (step-by-step guides), `/free-content` (printable checklists whose ticks are saved in the browser, and a trip budget spreadsheet). The text lives in `src/content/` |
+| How it works | The existing `/about#how-it-works` and `/about#faq` sections, now also covering shop orders and the contact page |
+| Privacy | `/privacy` explains what is stored, the three cookies, IP-based abuse limits and how to have data removed. Expired sign-in sessions and rate-limit records are deleted automatically |
+| System pages | Redesigned 404 and error pages with a way back home, error boundaries, SEO metadata, Open Graph image, sitemap (destinations, stays, stories, products, tutorials and checklists), robots, web manifest, `/credits` |
 
 **Admin panel** (`/admin`) — see [Admin panel](#admin-panel).
 
@@ -175,12 +181,13 @@ No secrets are hard-coded. `.env` is git-ignored; `.env.example` documents every
 npm test
 ```
 
-Covers password hashing, validation schemas (including password recovery and stay amenities), safe redirects,
-CSV escaping, formatting and admin list helpers.
+Covers password hashing, validation schemas (including password recovery, stay amenities, cart, order, contact
+message and product forms), order and booking references, safe redirects, CSV escaping, formatting, admin list helpers
+and the consistency of the content modules in `src/content/`.
 
 ### End-to-end tests
 
-The Playwright suite (55 tests) runs against a production build on port 3100 and a **separate database**:
+The Playwright suite (78 tests) runs against a production build on port 3100 and a **separate database**:
 
 ```bash
 createdb travify_test                       # or create it in your PostgreSQL tool
@@ -202,7 +209,10 @@ show/hide, password change, the full password recovery journey (request, admin-i
 links), booking cancellation, login rate limiting, open-redirect protection, admin access control (anonymous, traveller,
 editor, admin), user deactivation revoking sessions, destination CRUD with image upload, stay creation with amenities,
 stories, testimonials, stays visibility, booking status workflow with traveller notification, CSV exports, subscribers,
-site settings and the activity log.
+site settings and the activity log. Shop and content pages: category filters, adding to the cart, quantity changes and
+removal, checkout validation, guest and signed-in order requests, private order pages, order cancellation, the admin
+order workflow with customer notification and CSV export, product creation, stock and deletion, the contact form with its
+spam trap and the admin inbox, culture notes, glossary search, tutorials, checklist ticks and the budget download.
 
 ---
 
@@ -214,8 +224,8 @@ website; on phones the sidebar becomes a drawer and tables turn into stacked car
 | Role | Access |
 | --- | --- |
 | **Traveller** (`USER`) | Website account only (`/account`). |
-| **Editor** (`EDITOR`) | Dashboard, bookings (view/update), destinations, stays, stories, testimonials, subscribers, activity log. |
-| **Administrator** (`ADMIN`) | Everything above plus users, site settings and deleting bookings. |
+| **Editor** (`EDITOR`) | Dashboard, bookings and shop orders (view/update), messages, destinations, stays, stories, testimonials, shop products, subscribers, activity log. |
+| **Administrator** (`ADMIN`) | Everything above plus users, site settings and deleting bookings, orders and messages. |
 
 Modules:
 
@@ -228,6 +238,12 @@ Modules:
   featured flag, ordering, image upload (JPEG, PNG, WebP, AVIF, GIF ≤ 5 MB, verified by file signature).
   Destinations have highlights and *What's included* lists; stays have a page address (slug), description,
   amenities and maximum guests. Changes appear on the website immediately (cache tags are invalidated on save).
+- **Orders** — shop order requests with search (reference, customer, email, item), status filter, CSV export and a
+  detail page with items, delivery details, status workflow (Pending → Confirmed → Shipped, or Cancelled), internal notes
+  and history. Pending orders are counted in the sidebar; signed-in customers are notified of every status change.
+- **Messages** — the contact-page inbox. Open messages come first and are counted in the sidebar; each message links to
+  the booking or order it mentions and has *Reply by email* and *Mark as handled*.
+- **Shop products** — create, edit, delete, price, category, details list, icon or photo, stock and visibility.
 - **Subscribers** — search, CSV export, removal.
 - **Users** (admin) — create team members, change roles, set passwords, issue one-time password reset links
   (open requests from *Forgot password?* are counted in the sidebar and can be filtered), deactivate (signs the user out
@@ -262,17 +278,20 @@ so content edits invalidate every instance immediately (otherwise other instance
 ```
 prisma/                 schema, migrations, seed (seed-data.mjs holds the initial content)
 public/images/          destination, stay, story and people photography
+public/downloads/       trip budget spreadsheet (CSV)
 scripts/                create-admin.mjs
 src/
   app/
-    (site)/             public pages: home, destinations, stays, blog, about, account, credits
+    (site)/             public pages: home, destinations, stays, blog, about, account, shop, cart, orders,
+                        contact, culture, glossary, tutorials, free-content, privacy, credits
     (auth)/             login, signup, forgot-password, reset-password
     admin/              admin panel pages and _actions (Server Actions)
-    actions/            public Server Actions (auth, booking, newsletter, account)
+    actions/            public Server Actions (auth, booking, newsletter, account, shop, contact)
     api/                me, search, media, health, admin CSV exports
   assets/               logo, hero and section images, Poppins and Newsreader font files
-  components/           site, home, destinations, stays, blog, booking, account, auth, admin, system, ui
-  lib/                  db, session/auth, validation, rate limiting, data queries, helpers
+  components/           site, home, destinations, stays, blog, booking, account, auth, admin, shop, content, system, ui
+  content/              culture notes, glossary, tutorials and checklists (edit these files to change the text)
+  lib/                  db, session/auth, validation, rate limiting, cart, data queries, helpers
   proxy.js              /Login redirect + optimistic auth redirects
 tests/unit, tests/e2e   automated tests
 ```
@@ -288,7 +307,11 @@ tests/unit, tests/e2e   automated tests
   (and `Secure` in production) cookie, stored hashed (SHA-256). Sessions are revoked on password change, role change,
   deactivation and logout.
 - **Authorization on the server** for every admin page, Server Action and API route; the proxy only adds a fast redirect.
-- **Rate limiting** (PostgreSQL, multi-instance safe) for sign-in (per IP and per email), sign-up, bookings and newsletter.
+- **Rate limiting** (PostgreSQL, multi-instance safe) for sign-in (per IP and per email), sign-up, bookings, shop orders,
+  contact messages and newsletter. Expired limits and sessions, which hold IP addresses, are pruned automatically.
+- The cart cookie only holds product IDs and quantities; prices are always read from the database, and checkout is
+  refused if the total changed after the customer saw it. Order pages are private (customer account, the placing
+  browser's `httpOnly` cookie, or staff); anyone else gets a 404. The contact form has a hidden spam trap.
 - **Validation** of every input with Zod; output is rendered as text (no raw HTML), JSON-LD is escaped.
 - Server Actions include Next.js built-in CSRF protection (Origin check); admin CSV exports neutralise spreadsheet formulas.
 - Uploads are checked by file signature (no SVG), served with `nosniff` and a restrictive CSP.
@@ -317,6 +340,13 @@ tests/unit, tests/e2e   automated tests
   interactive trip finder, stay deck and two carousels), destinations 90, destination and stay pages 92–96, stays 91–96,
   stories 91–96, about 88–94, sign-in 98–99. CLS stays at or below 0.001.
 
+### Shop and content upgrade notes
+
+- One migration adds products, orders, order items and contact messages: run `npm run db:deploy`, then
+  `npm run db:seed` to add the eight sample products (existing data is not touched).
+- The sample products, prices, culture notes, tutorials and checklists are starting content: review them before launch.
+  Products are edited in the admin panel; the other texts live in `src/content/`.
+
 ### Redesign upgrade notes
 
 - Two migrations add stay pages, destination highlights and password recovery: run `npm run db:deploy`.
@@ -344,7 +374,11 @@ These need external services or business decisions and are intentionally **not**
 - **Email delivery** is not configured. Booking updates reach signed-in travellers as in-app notifications; staff can
   email guests from the booking page (`mailto:`). Adding an email provider (e.g. Resend, Postmark, SES) would enable
   confirmation emails and fully self-service password reset.
-- **Payments** are not part of the flow: bookings are requests that the team confirms, as stated on the site.
+- **Payments** are not part of the flow: bookings and shop orders are requests that the team confirms by email, as
+  stated on the site. Delivery costs are agreed per order. Adding a payment provider (e.g. Stripe) would allow paying
+  online.
+- **Account deletion and email changes** are handled by the team on request (the privacy page says so); there is no
+  self-service button yet.
 - **Password recovery is assisted:** without email delivery, a request from *Forgot password?* appears in the admin
   panel, where an administrator creates a one-time link and sends it to the traveller (the panel offers an
   *Email link* button that opens the team's mail app).

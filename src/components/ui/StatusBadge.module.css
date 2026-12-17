@@ -35,6 +35,17 @@
   color: #17663b;
 }
 
+.shipped,
+.handled {
+  background: #e3f5eb;
+  color: #17663b;
+}
+
+.open {
+  background: #fff6e0;
+  color: #8a5a00;
+}
+
 .cancelled {
   background: #fdecec;
   color: #a12a2a;

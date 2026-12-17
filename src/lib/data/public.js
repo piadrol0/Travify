@@ -406,12 +406,109 @@ export async function getSearchSuggestions(q) {
 // Sitemap
 // ---------------------------------------------------------------
 
+// ---------------------------------------------------------------
+// Shop
+// ---------------------------------------------------------------
+
+const productCard = {
+  id: true,
+  slug: true,
+  name: true,
+  category: true,
+  summary: true,
+  price: true,
+  icon: true,
+  image: true,
+  imageAlt: true,
+  inStock: true,
+};
+
+const cachedProducts = unstable_cache(
+  async (category) =>
+    prisma.product.findMany({
+      where: { published: true, ...(category ? { category } : {}) },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      take: 60,
+      select: productCard,
+    }),
+  ["products"],
+  { tags: [TAGS.products], revalidate: HOUR }
+);
+
+/** Published products, optionally for one category (BAGS, WATER, ON_THE_ROAD). */
+export async function getProducts({ category = null } = {}) {
+  await connection();
+  return cachedProducts(category);
+}
+
+const cachedProductBySlug = unstable_cache(
+  async (slug) => prisma.product.findFirst({ where: { slug, published: true }, select: { ...productCard, details: true } }),
+  ["product-by-slug"],
+  { tags: [TAGS.products], revalidate: HOUR }
+);
+
+export async function getProductBySlug(slug) {
+  await connection();
+  return cachedProductBySlug(String(slug || "").slice(0, 80));
+}
+
+/** Up to `limit` other products, same category first. */
+export async function getRelatedProducts(product, limit = 3) {
+  const all = await getProducts();
+  const others = all.filter((p) => p.id !== product.id);
+  return [...others.filter((p) => p.category === product.category), ...others.filter((p) => p.category !== product.category)].slice(0, limit);
+}
+
+// ---------------------------------------------------------------
+// Culture notes: trips and stays per country
+// ---------------------------------------------------------------
+
+const cachedPlacesByCountry = unstable_cache(
+  async () => {
+    const [destinations, stays] = await Promise.all([
+      prisma.destination.findMany({
+        where: { published: true },
+        orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+        select: { slug: true, title: true, country: true },
+      }),
+      prisma.stay.findMany({
+        where: { published: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        select: { slug: true, name: true, location: true },
+      }),
+    ]);
+    return { destinations, stays };
+  },
+  ["places-by-country"],
+  { tags: [TAGS.destinations, TAGS.stays], revalidate: HOUR }
+);
+
+/**
+ * Published trips and stays in a country. Destinations have a country field; a stay's
+ * location ends with its country ("Senggigi, Lombok, Indonesia").
+ */
+export async function getPlacesInCountries(countries) {
+  await connection();
+  const { destinations, stays } = await cachedPlacesByCountry();
+  const norm = (s) => String(s || "").trim().toLowerCase();
+  return Object.fromEntries(
+    countries.map((country) => [
+      country,
+      [
+        ...destinations.filter((d) => norm(d.country) === norm(country)).map((d) => ({ href: `/destinations/${d.slug}`, label: d.title })),
+        ...stays.filter((s) => norm(s.location.split(",").at(-1)) === norm(country)).map((s) => ({ href: `/stays/${s.slug}`, label: s.name })),
+      ],
+    ])
+  );
+}
+
 export async function getSitemapEntries() {
   await connection();
-  const [destinations, posts, stays] = await Promise.all([
+  const [destinations, posts, stays, products] = await Promise.all([
     prisma.destination.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     prisma.post.findMany({ where: { published: true, publishedAt: { lte: new Date() } }, select: { slug: true, updatedAt: true } }),
     prisma.stay.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
+    prisma.product.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
   ]);
-  return { destinations, posts, stays };
+  return { destinations, posts, stays, products };
 }

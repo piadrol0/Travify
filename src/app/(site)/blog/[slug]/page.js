@@ -92,7 +92,7 @@ export default async function PostPage({ params }) {
             <Link href="/destinations" className="tv-btn tv-btn-white">
               Explore destinations
             </Link>
-            <Link href="#contact" className="tv-btn tv-btn-glass">
+            <Link href="/contact" className="tv-btn tv-btn-glass">
               Contact our team
             </Link>
           </div>

@@ -112,7 +112,7 @@ export default async function DestinationsPage({ searchParams }) {
               <Link href="/destinations" className="tv-btn tv-btn-primary">
                 Show all destinations
               </Link>
-              <Link href="#contact" className="tv-btn tv-btn-secondary">
+              <Link href="/contact" className="tv-btn tv-btn-secondary">
                 Ask our team
               </Link>
             </div>

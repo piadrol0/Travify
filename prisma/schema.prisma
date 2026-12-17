@@ -44,6 +44,20 @@ enum PostCategory {
   GUIDES
 }
 
+enum ProductCategory {
+  BAGS
+  WATER
+  ON_THE_ROAD
+}
+
+/// Shop orders are requests: no payment is taken on the website.
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  CANCELLED
+}
+
 // ---------------------------------------------------------------
 // Accounts & sessions
 // ---------------------------------------------------------------
@@ -65,6 +79,8 @@ model User {
   auditLogs     AuditLog[]
   resetRequests PasswordResetRequest[]
   resetTokens   PasswordResetToken[]
+  orders        Order[]
+  messages      Message[]
 
   @@index([role])
   @@index([createdAt])
@@ -245,6 +261,95 @@ model Booking {
   @@index([userId])
 }
 
+/// Travel gear sold in the shop (managed from the admin panel).
+model Product {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  name      String
+  category  ProductCategory
+  /// One-line summary used on cards.
+  summary   String
+  /// Bullet points for the product page.
+  details   String[]        @default([])
+  /// Price in whole US dollars.
+  price     Int
+  /// Icon shown on the product tile when there is no photo (see PRODUCT_ICONS).
+  icon      String          @default("backpack")
+  image     String?
+  imageAlt  String?
+  inStock   Boolean         @default(true)
+  published Boolean         @default(true)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([published, sortOrder])
+  @@index([category])
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  /// Human friendly reference, e.g. ORD-7KQ2M9
+  reference String      @unique
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName  String
+  email     String
+  phone     String?
+  /// Delivery address as the customer typed it.
+  address   String
+  note      String?
+  /// Sum of the line totals at order time, USD.
+  subtotal  Int
+  status    OrderStatus @default(PENDING)
+  adminNote String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([userId])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  /// Snapshot of the product name and price, kept if the product changes later.
+  name      String
+  unitPrice Int
+  quantity  Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/// A message sent from the contact page.
+model Message {
+  id          String    @id @default(cuid())
+  topic       String
+  name        String
+  email       String
+  /// Booking or order reference the message is about, if any.
+  reference   String?
+  body        String
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  handledAt   DateTime?
+  handledById String?
+  createdAt   DateTime  @default(now())
+
+  @@index([handledAt, createdAt])
+  @@index([email])
+}
+
 model Subscriber {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -311,7 +416,7 @@ model SiteSettings {
   updatedAt      DateTime @updatedAt
 }
 
-/// Fixed-window rate limiting buckets (login, sign-up, bookings, newsletter).
+/// Fixed-window rate limiting buckets (login, sign-up, bookings, orders, messages, newsletter).
 model RateLimit {
   key     String   @id
   count   Int

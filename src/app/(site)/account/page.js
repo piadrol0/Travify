@@ -8,15 +8,17 @@ import { ProfileForm, PasswordForm } from "@/components/account/ProfileForms";
 import { requireUser, isStaff } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { cancelMyBookingAction, markNotificationsReadAction } from "@/app/actions/account";
+import { cancelMyOrderAction } from "@/app/actions/shop";
 import { logoutAction } from "@/app/actions/auth";
 import { formatDate, formatPrice, relativeTime } from "@/lib/format";
-import { ROLE_LABELS } from "@/lib/constants";
+import { ORDER_STATUS_LABELS, ROLE_LABELS } from "@/lib/constants";
 import styles from "./account.module.css";
 
 export const metadata = { title: "My account", robots: { index: false } };
 
 const SECTIONS = [
   { id: "bookings", label: "Bookings" },
+  { id: "orders", label: "Shop orders" },
   { id: "notifications", label: "Notifications" },
   { id: "profile", label: "Profile" },
   { id: "security", label: "Password" },
@@ -25,7 +27,7 @@ const SECTIONS = [
 export default async function AccountPage({ searchParams }) {
   const user = await requireUser("/account");
   const { denied } = await searchParams;
-  const [bookings, notifications] = await Promise.all([
+  const [bookings, orders, notifications] = await Promise.all([
     prisma.booking.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -44,6 +46,12 @@ export default async function AccountPage({ searchParams }) {
         stay: { select: { slug: true } },
       },
     }),
+    prisma.order.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: { id: true, reference: true, status: true, subtotal: true, createdAt: true, items: { select: { name: true, quantity: true } } },
+    }),
     prisma.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
   const unread = notifications.filter((n) => !n.readAt).length;
@@ -53,7 +61,7 @@ export default async function AccountPage({ searchParams }) {
     <>
       <PageHero
         title={`Hello, ${user.name.split(" ")[0]}`}
-        subtitle={upcoming ? `You have ${upcoming} upcoming ${upcoming === 1 ? "trip" : "trips"} with Travify.` : "Your bookings, notifications and account settings."}
+        subtitle={upcoming ? `You have ${upcoming} upcoming ${upcoming === 1 ? "trip" : "trips"} with Travify.` : "Your bookings, shop orders, notifications and account settings."}
         crumbs={[{ href: "/", label: "Home" }, { label: "My account" }]}
       />
       <div className={`tv-container ${styles.layout}`}>
@@ -71,6 +79,7 @@ export default async function AccountPage({ searchParams }) {
                     {s.label}
                     {s.id === "notifications" && unread > 0 && <span className={styles.count}>{unread}</span>}
                     {s.id === "bookings" && bookings.length > 0 && <span className={styles.countMuted}>{bookings.length}</span>}
+                    {s.id === "orders" && orders.length > 0 && <span className={styles.countMuted}>{orders.length}</span>}
                   </a>
                 </li>
               ))}
@@ -144,6 +153,64 @@ export default async function AccountPage({ searchParams }) {
                                   triggerLabel="Cancel"
                                   triggerClassName="tv-btn tv-btn-danger-outline tv-btn-sm"
                                   triggerAriaLabel={`Cancel booking ${b.reference}`}
+                                />
+                              )}
+                            </span>
+                          </>
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section id="orders" className={styles.section} aria-labelledby="orders-title">
+            <div className={styles.sectionHead}>
+              <h2 id="orders-title">My shop orders</h2>
+              <Link href="/shop" className="tv-btn tv-btn-secondary tv-btn-sm">
+                Visit the shop
+              </Link>
+            </div>
+            {orders.length === 0 ? (
+              <div className={styles.empty}>
+                <p>You haven&apos;t ordered from the shop while signed in yet. Orders you place will appear here with their status.</p>
+                <Link href="/shop" className="tv-btn tv-btn-primary">
+                  Browse travel gear
+                </Link>
+              </div>
+            ) : (
+              <ul className={styles.tickets}>
+                {orders.map((o) => {
+                  const count = o.items.reduce((n, i) => n + i.quantity, 0);
+                  return (
+                    <li key={o.id}>
+                      <Ticket
+                        headerRight={`Ordered ${formatDate(o.createdAt)}`}
+                        title={<Link href={`/orders/${o.reference}`}>{o.items.map((i) => i.name).join(", ")}</Link>}
+                        fields={[
+                          { label: "Items", value: count },
+                          { label: "Items total", value: formatPrice(o.subtotal) },
+                        ]}
+                        stub={
+                          <>
+                            <span className={styles.ref}>
+                              <small>Reference</small>
+                              <strong>{o.reference}</strong>
+                            </span>
+                            <span className={styles.stubRow}>
+                              <StatusBadge status={o.status} label={ORDER_STATUS_LABELS[o.status]} />
+                              {o.status === "PENDING" && (
+                                <ConfirmAction
+                                  action={cancelMyOrderAction}
+                                  fields={{ id: o.id }}
+                                  title="Cancel this order?"
+                                  message={`${o.reference} will be cancelled. This cannot be undone.`}
+                                  confirmLabel="Cancel order"
+                                  triggerLabel="Cancel"
+                                  triggerClassName="tv-btn tv-btn-danger-outline tv-btn-sm"
+                                  triggerAriaLabel={`Cancel order ${o.reference}`}
                                 />
                               )}
                             </span>

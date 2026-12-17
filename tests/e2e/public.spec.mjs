@@ -11,6 +11,17 @@ const PAGES = [
   { path: "/blog/5-reasons-why-solo-travel-is-the-best-gift", title: /5 Reasons Why Solo Travel/ },
   { path: "/about", title: /About Us \| Travify/ },
   { path: "/credits", title: /Photo credits \| Travify/ },
+  { path: "/shop", title: /Shop \| Travify/ },
+  { path: "/shop/cabin-backpack-40l", title: /Cabin backpack, 40 litres \| Travify/ },
+  { path: "/cart", title: /Your cart \| Travify/ },
+  { path: "/contact", title: /Contact us \| Travify/ },
+  { path: "/culture", title: /Culture notes \| Travify/ },
+  { path: "/glossary", title: /Travel glossary \| Travify/ },
+  { path: "/tutorials", title: /Tutorials \| Travify/ },
+  { path: "/tutorials/plan-a-first-solo-trip", title: /Plan your first solo trip \| Travify/ },
+  { path: "/free-content", title: /Free travel checklists \| Travify/ },
+  { path: "/free-content/packing-checklist", title: /Packing checklist \| Travify/ },
+  { path: "/privacy", title: /Privacy \| Travify/ },
   { path: "/login", title: /Sign in \| Travify/ },
   { path: "/signup", title: /Create an account \| Travify/ },
   { path: "/forgot-password", title: /Reset your password \| Travify/ },
@@ -50,7 +61,16 @@ test.describe("public pages", () => {
   });
 
   test("unknown pages return 404 with the boarding-pass not-found screen", async ({ page }) => {
-    for (const path of ["/destinations/does-not-exist", "/stays/nope", "/blog/nope", "/totally-missing"]) {
+    for (const path of [
+      "/destinations/does-not-exist",
+      "/stays/nope",
+      "/blog/nope",
+      "/shop/nope",
+      "/orders/ORD-ABCDEF",
+      "/tutorials/nope",
+      "/free-content/nope",
+      "/totally-missing",
+    ]) {
       const response = await page.goto(path);
       expect(response.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1, name: "This page doesn't exist" })).toBeVisible();
@@ -65,6 +85,10 @@ test.describe("public pages", () => {
     const xml = await sitemap.text();
     expect(xml).toContain("/destinations/hallstatt-lakeside-village");
     expect(xml).toContain("/stays/coral-island-villa");
+    expect(xml).toContain("/shop/steel-water-bottle");
+    expect(xml).toContain("/tutorials/find-and-book-a-trip");
+    expect(xml).toContain("/free-content/before-you-go-checklist");
+    expect(xml).toContain("/privacy");
     const robots = await request.get("/robots.txt");
     expect(await robots.text()).toContain("Disallow: /admin");
   });
@@ -214,6 +238,8 @@ test.describe("navigation and search", () => {
     }
     await page.getByRole("link", { name: "Photo credits" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Photo credits" })).toBeVisible();
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
   });
 });
 

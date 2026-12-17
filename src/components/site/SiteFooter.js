@@ -4,7 +4,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/
 import { MdOutlineEmail, MdOutlineLocationOn, MdOutlinePhone } from "react-icons/md";
 import contactBg from "@/assets/contact-bg.webp";
 import { getSiteSettings } from "@/lib/data/public";
-import { CONTACT_COPY, FOOTER_COLUMNS, FOOTER_COPY } from "@/lib/site";
+import { CONTACT_COPY, FOOTER_COLUMNS, FOOTER_COPY, FOOTER_LEGAL } from "@/lib/site";
 import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
 import styles from "./SiteFooter.module.css";
@@ -109,9 +109,11 @@ export default async function SiteFooter() {
           <div className={styles.bottom}>
             <p>© {year} Travify. All rights reserved.</p>
             <ul>
-              <li>
-                <Link href="/credits">Photo credits</Link>
-              </li>
+              {FOOTER_LEGAL.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
               <li>
                 <a href="#main">Back to top</a>
               </li>
