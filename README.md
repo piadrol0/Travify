@@ -383,4 +383,3 @@ These need external services or business decisions and are intentionally **not**
   panel, where an administrator creates a one-time link and sends it to the traveller (the panel offers an
   *Email link* button that opens the team's mail app).
 - **Social links** are hidden until their URLs are entered in *Site settings* (the original placeholders pointed nowhere).
-- The logo file (`src/assets/logo.svg`) renders the wordmark as “Travyl”; replace the asset if that is not intended.

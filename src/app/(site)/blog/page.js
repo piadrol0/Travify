@@ -52,7 +52,7 @@ export default async function BlogPage({ searchParams }) {
               ))}
             </ul>
           </nav>
-          <form action="/blog" className={styles.search} role="search">
+          <form action="/blog" className={styles.search} role="search" aria-label="Stories">
             {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
             <FaSearch aria-hidden="true" className={styles.searchIcon} />
             <label htmlFor="blog-q" className="sr-only">

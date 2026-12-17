@@ -38,7 +38,7 @@
 }
 
 .logoSvg {
-  width: 132px;
+  width: 146px;
   height: auto;
 }
 
@@ -217,7 +217,7 @@
 
 @media (max-width: 768px) {
   .logoSvg {
-    width: 112px;
+    width: 124px;
   }
   .actions {
     gap: 2px;
@@ -226,7 +226,7 @@
 
 @media (max-width: 380px) {
   .logoSvg {
-    width: 100px;
+    width: 110px;
   }
   .avatarButton {
     display: none;

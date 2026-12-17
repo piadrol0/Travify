@@ -96,6 +96,7 @@ export default function SearchBox({ className = "", defaultValue = "", tone = "l
       <Form
         action="/destinations"
         role="search"
+        aria-label="Destinations"
         className={styles.form}
         onSubmit={() => {
           setOpen(false);
