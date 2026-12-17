@@ -559,6 +559,17 @@ a.stat:hover {
   object-fit: cover;
 }
 
+.thumbTile {
+  position: absolute;
+  inset: 0;
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .withThumb {
   display: flex;
   align-items: center;
@@ -676,6 +687,20 @@ a.stat:hover {
 .definition dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* A <div> grouping one dt/dd pair keeps the two-column grid. */
+.definitionRow {
+  display: contents;
+}
+
+.preLine {
+  white-space: pre-line;
+}
+
+.subTitle {
+  margin-top: 20px;
+  font-size: 0.95rem;
 }
 
 .message {

@@ -3,7 +3,7 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword, PASSWORD_MIN_LENGTH } from "../src/lib/password.js";
-import { settings, destinations, stays, posts, testimonials } from "./seed-data.mjs";
+import { settings, destinations, stays, posts, testimonials, products } from "./seed-data.mjs";
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set.");
@@ -104,6 +104,7 @@ async function main() {
   await seedIfEmpty("Stays", prisma.stay, stays);
   await seedIfEmpty("Posts", prisma.post, posts, (p) => ({ ...p, publishedAt: new Date(p.publishedAt) }));
   await seedIfEmpty("Testimonials", prisma.testimonial, testimonials);
+  await seedIfEmpty("Products", prisma.product, products);
   await backfillNewFields();
   await upgradeSeedPhotos();
 }

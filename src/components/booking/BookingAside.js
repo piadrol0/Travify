@@ -40,7 +40,7 @@ export default function BookingAside({ price, unit, facts = [], item, title }) {
           <BookButton item={item} className="tv-btn tv-btn-primary tv-btn-lg tv-btn-block">
             Request booking
           </BookButton>
-          <Link href="#contact" className="tv-btn tv-btn-secondary tv-btn-block">
+          <Link href="/contact?topic=trip" className="tv-btn tv-btn-secondary tv-btn-block">
             Ask a question
           </Link>
           <ul className={styles.assurances}>

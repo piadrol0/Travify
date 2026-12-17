@@ -1,0 +1,112 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+  padding-top: clamp(36px, 5vw, 56px);
+}
+
+.formCard {
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid var(--tv-line);
+  border-radius: var(--r-xl);
+  background: #fff;
+  box-shadow: var(--sh-2);
+}
+
+.formTitle {
+  margin-bottom: 20px;
+  font-size: 1.35rem;
+}
+
+.side {
+  display: grid;
+  gap: 18px;
+}
+
+.sideBlock {
+  padding: 22px 24px;
+  border-radius: var(--r-lg);
+  background: var(--tv-mist);
+}
+
+.sideBlock h2 {
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+}
+
+.channels,
+.shortcuts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.channels li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.channels svg {
+  flex: none;
+  font-size: 20px;
+  color: var(--tv-primary);
+}
+
+.channels a,
+.shortcuts a {
+  overflow-wrap: anywhere;
+  color: var(--tv-deep);
+}
+
+.channels a:hover,
+.shortcuts a:hover {
+  color: var(--tv-primary-hover);
+}
+
+/* Field for automated form fillers, kept out of sight and out of the tab order. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sent {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.sent h2 {
+  font-size: 1.5rem;
+}
+
+.sent p {
+  margin: 0;
+  color: var(--tv-text-2);
+}
+
+.sentIcon {
+  font-size: 44px;
+  color: var(--tv-success);
+}
+
+@media (max-width: 1023.98px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .formCard {
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,14 @@
+Trip budget,,,
+Fill in columns C and D. Totals update on their own in Excel or Google Sheets.,,,
+,,,
+Category,Notes,Planned,Actual
+Trip price,,0,0
+Flights,,0,0
+Trains and transfers,,0,0
+Visa and fees,,0,0
+Travel insurance,,0,0
+Food and drink,,0,0
+Activities,,0,0
+Shopping,,0,0
+Emergency fund,Aim for 10 percent,0,0
+Total,,=SUM(C5:C13),=SUM(D5:D13)

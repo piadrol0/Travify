@@ -44,7 +44,7 @@ export default async function StaysPage() {
               <Link href="/destinations" className="tv-btn tv-btn-primary">
                 Browse destinations
               </Link>
-              <Link href="#contact" className="tv-btn tv-btn-secondary">
+              <Link href="/contact" className="tv-btn tv-btn-secondary">
                 Ask our team
               </Link>
             </div>

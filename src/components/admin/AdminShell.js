@@ -18,6 +18,9 @@ import {
   MdClose,
   MdOpenInNew,
   MdLogout,
+  MdShoppingBag,
+  MdInbox,
+  MdStorefront,
 } from "react-icons/md";
 import Logo from "@/components/site/Logo";
 import { logoutAction } from "@/app/actions/auth";
@@ -30,6 +33,8 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin", label: "Dashboard", Icon: MdDashboard, exact: true },
       { href: "/admin/bookings", label: "Bookings", Icon: MdEventNote, badgeKey: "pending" },
+      { href: "/admin/orders", label: "Orders", Icon: MdShoppingBag, badgeKey: "orders" },
+      { href: "/admin/messages", label: "Messages", Icon: MdInbox, badgeKey: "messages" },
       { href: "/admin/activity", label: "Activity log", Icon: MdHistory },
     ],
   },
@@ -40,6 +45,7 @@ const NAV_GROUPS = [
       { href: "/admin/stays", label: "Stays", Icon: MdHotel },
       { href: "/admin/posts", label: "Stories", Icon: MdArticle },
       { href: "/admin/testimonials", label: "Testimonials", Icon: MdFormatQuote },
+      { href: "/admin/products", label: "Shop products", Icon: MdStorefront },
     ],
   },
   {
@@ -52,7 +58,9 @@ const NAV_GROUPS = [
   },
 ];
 
-export default function AdminShell({ user, pendingCount = 0, resetCount = 0, children }) {
+const BADGE_WORDS = { pending: "pending", resets: "open requests", orders: "pending", messages: "unread" };
+
+export default function AdminShell({ user, pendingCount = 0, resetCount = 0, orderCount = 0, messageCount = 0, children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -61,7 +69,7 @@ export default function AdminShell({ user, pendingCount = 0, resetCount = 0, chi
     setOpen(false);
   }, [pathname]);
 
-  const badges = { pending: pendingCount, resets: resetCount };
+  const badges = { pending: pendingCount, resets: resetCount, orders: orderCount, messages: messageCount };
   const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !n.adminOnly || user.role === "ADMIN") }));
   const isActive = (n) => (n.exact ? pathname === n.href : pathname === n.href || pathname.startsWith(`${n.href}/`));
 
@@ -102,7 +110,7 @@ export default function AdminShell({ user, pendingCount = 0, resetCount = 0, chi
                       <n.Icon aria-hidden="true" />
                       <span>{n.label}</span>
                       {n.badgeKey && badges[n.badgeKey] > 0 && (
-                        <span className={styles.navBadge} aria-label={`${badges[n.badgeKey]} ${n.badgeKey === "pending" ? "pending" : "open requests"}`}>
+                        <span className={styles.navBadge} aria-label={`${badges[n.badgeKey]} ${BADGE_WORDS[n.badgeKey]}`}>
                           {badges[n.badgeKey]}
                         </span>
                       )}

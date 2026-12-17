@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./password.js";
+import { CART_MAX_QUANTITY, MESSAGE_TOPICS, PRODUCT_ICONS } from "./constants.js";
 
 // ---------------------------------------------------------------
 // Helpers
@@ -9,6 +10,10 @@ const LANDSCAPE_VALUES = ["BEACH", "MOUNTAIN", "LAKE", "ISLAND", "FJORD", "COAST
 const CATEGORY_VALUES = ["TRAVELING", "CULTURE", "GUIDES"];
 const STATUS_VALUES = ["PENDING", "CONFIRMED", "CANCELLED", "COMPLETED"];
 const ROLE_VALUES = ["USER", "EDITOR", "ADMIN"];
+const PRODUCT_CATEGORY_VALUES = ["BAGS", "WATER", "ON_THE_ROAD"];
+const ORDER_STATUS_VALUES = ["PENDING", "CONFIRMED", "SHIPPED", "CANCELLED"];
+const PRODUCT_ICON_VALUES = PRODUCT_ICONS.map((i) => i.value);
+const MESSAGE_TOPIC_VALUES = MESSAGE_TOPICS.map((t) => t.value);
 
 /** Trim strings; turn empty strings into undefined so `.optional()` works with HTML forms. */
 const emptyToUndefined = (v) => {
@@ -197,6 +202,61 @@ export const bookingSchema = z
 export const subscribeSchema = z.object({ email: emailField });
 
 // ---------------------------------------------------------------
+// Shop & contact
+// ---------------------------------------------------------------
+
+const optionalPhone = z.preprocess(
+  emptyToUndefined,
+  z
+    .string()
+    .regex(/^[+()\d\s-]{6,30}$/, "Enter a valid phone number.")
+    .optional()
+);
+
+const quantity = (min) =>
+  z.coerce
+    .number({ error: "Quantity must be a number." })
+    .int("Quantity must be a whole number.")
+    .min(min, `Quantity must be at least ${min}.`)
+    .max(CART_MAX_QUANTITY, `You can order up to ${CART_MAX_QUANTITY} of each item.`);
+
+/** "Add to cart" from the shop. */
+export const addToCartSchema = z.object({
+  productId: text(1, 40, "Product"),
+  quantity: quantity(1),
+});
+
+/** Quantity change in the cart; 0 removes the line. */
+export const cartQuantitySchema = z.object({
+  productId: text(1, 40, "Product"),
+  quantity: quantity(0),
+});
+
+/** Checkout details for a shop order request. */
+export const orderSchema = z.object({
+  fullName: text(2, 100, "Full name"),
+  email: emailField,
+  phone: optionalPhone,
+  address: text(10, 400, "Delivery address"),
+  note: optionalText(1000, "Note"),
+});
+
+/** Message from the contact page. */
+export const messageSchema = z.object({
+  topic: z.enum(MESSAGE_TOPIC_VALUES, { error: "Choose what your message is about." }),
+  name: text(2, 100, "Name"),
+  email: emailField,
+  reference: z.preprocess(
+    (v) => emptyToUndefined(v)?.toUpperCase(),
+    z
+      .string()
+      .regex(/^(TRV|ORD)-[2-9A-HJ-NP-Z]{6}$/, "Use the reference from your confirmation, for example TRV-7KQ2M9.")
+      .optional()
+  ),
+  body: text(10, 3000, "Message"),
+});
+
+// ---------------------------------------------------------------
 // Admin forms
 // ---------------------------------------------------------------
 
@@ -260,6 +320,32 @@ export const testimonialSchema = z.object({
     .refine((v) => Number.isInteger(v * 2), "Use steps of 0.5."),
   published: checkbox,
   sortOrder: z.preprocess((v) => emptyToUndefined(v) ?? "0", z.coerce.number().int().min(-1000).max(1000)),
+});
+
+export const productSchema = z.object({
+  slug: slugField,
+  name: text(2, 100, "Name"),
+  category: z.enum(PRODUCT_CATEGORY_VALUES, { error: "Choose a category." }),
+  price: z.preprocess(
+    emptyToUndefined,
+    z.coerce
+      .number({ error: "Price is required." })
+      .int("Price must be a whole number of dollars.")
+      .min(1, "Price must be at least $1.")
+      .max(100000, "Price must be at most $100,000.")
+  ),
+  summary: text(10, 200, "Summary"),
+  details: lines(12, 120, "detail"),
+  icon: z.enum(PRODUCT_ICON_VALUES, { error: "Choose an icon." }),
+  imageAlt: optionalText(150, "Image description"),
+  inStock: checkbox,
+  published: checkbox,
+  sortOrder: z.preprocess((v) => emptyToUndefined(v) ?? "0", z.coerce.number().int().min(-1000).max(1000)),
+});
+
+export const orderUpdateSchema = z.object({
+  status: z.enum(ORDER_STATUS_VALUES, { error: "Choose a status." }),
+  adminNote: optionalText(2000, "Internal note"),
 });
 
 export const bookingUpdateSchema = z.object({

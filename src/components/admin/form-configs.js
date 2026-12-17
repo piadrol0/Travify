@@ -1,6 +1,6 @@
 // Field definitions for admin forms (serialisable; passed from server pages to <AdminForm>).
 // `type: "section"` starts a titled group of fields.
-import { LANDSCAPES, POST_CATEGORIES, ROLES } from "@/lib/constants";
+import { LANDSCAPES, POST_CATEGORIES, PRODUCT_CATEGORIES, PRODUCT_ICONS, ROLES } from "@/lib/constants";
 
 export const destinationFields = [
   { type: "section", title: "Basics", description: "How the trip is named and found." },
@@ -120,4 +120,27 @@ export const userEditFields = [
   { name: "role", label: "Role", type: "select", required: true, options: ROLES },
   { name: "newPassword", label: "Set a new password", type: "password", maxLength: 128, autoComplete: "new-password", hint: "Leave empty to keep the current password." },
   { name: "isActive", label: "Account active", type: "checkbox", hint: "Inactive users cannot sign in. Changes sign the user out everywhere." },
+];
+
+export const productFields = [
+  { type: "section", title: "Basics" },
+  { name: "name", label: "Name", required: true, maxLength: 100 },
+  { name: "category", label: "Category", type: "select", required: true, options: PRODUCT_CATEGORIES, placeholderOption: "Choose a category" },
+  { name: "price", label: "Price (USD)", type: "number", required: true, min: 1, max: 100000, step: 1, hint: "Whole dollars." },
+  { name: "slug", label: "URL slug", maxLength: 80, hint: "Leave empty to generate it from the name." },
+
+  { type: "section", title: "Content", description: "Shown on product cards and on the product page." },
+  { name: "summary", label: "Summary", type: "textarea", rows: 2, required: true, maxLength: 200, span: 2, hint: "One sentence for cards." },
+  { name: "details", label: "Details", type: "textarea", rows: 5, maxLength: 1500, span: 2, hint: "One per line, up to 12, for example “Recycled polyester”." },
+
+  { type: "section", title: "Picture", description: "Without a photo, the shop shows the icon you choose here on a colour for the category." },
+  { name: "icon", label: "Icon", type: "select", required: true, options: PRODUCT_ICONS },
+  { name: "image", label: "Photo", type: "image" },
+  { name: "imageAlt", label: "Image description (alt text)", maxLength: 150, span: 2 },
+  { name: "removeImage", label: "Remove the photo", type: "checkbox", hint: "Show the icon instead." },
+
+  { type: "section", title: "Availability" },
+  { name: "inStock", label: "In stock", type: "checkbox", hint: "Out-of-stock products stay visible but can't be added to the cart.", defaultChecked: true },
+  { name: "published", label: "Published", type: "checkbox", hint: "Show in the shop.", defaultChecked: true },
+  { name: "sortOrder", label: "Sort order", type: "number", min: -1000, max: 1000, step: 1 },
 ];

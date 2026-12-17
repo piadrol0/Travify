@@ -7,6 +7,7 @@ import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import SearchDialog from "./SearchDialog";
 import NotificationsMenu from "./NotificationsMenu";
+import CartLink from "./CartLink";
 import AccountMenu from "./AccountMenu";
 import MenuDrawer from "./MenuDrawer";
 import { PRIMARY_NAV } from "@/lib/site";
@@ -55,6 +56,7 @@ export default function SiteHeader() {
           <SearchBox className={styles.search} tone={solid ? "light" : "overlay"} />
           <SearchDialog buttonClassName={`${styles.iconButton} ${styles.searchToggle}`} />
           <NotificationsMenu buttonClassName={styles.iconButton} />
+          <CartLink className={styles.iconButton} />
           <AccountMenu signInClassName={styles.signIn} avatarClassName={styles.avatarButton} />
           <MenuDrawer buttonClassName={`${styles.iconButton} ${styles.menuToggle}`} />
         </div>

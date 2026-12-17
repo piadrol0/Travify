@@ -1,6 +1,9 @@
 import "server-only";
 import { prisma } from "./db.js";
 
+/** Share of rate-limit calls that also prune expired rows (see pruneExpired). */
+const PRUNE_CHANCE = 0.05;
+
 /**
  * Fixed-window rate limiter backed by PostgreSQL, so it works across multiple
  * server instances. Atomic thanks to INSERT ... ON CONFLICT.
@@ -15,6 +18,8 @@ export async function rateLimit(key, limit, windowSeconds) {
       "resetAt" = CASE WHEN "RateLimit"."resetAt" <= NOW() THEN EXCLUDED."resetAt" ELSE "RateLimit"."resetAt" END
     RETURNING "count", "resetAt"`;
   const { count, resetAt } = rows[0];
+  // Expired buckets hold IP addresses, so clear them out now and then (never blocks the request).
+  if (Math.random() < PRUNE_CHANCE) pruneExpired().catch(() => {});
   const retryAfter = Math.max(0, Math.ceil((new Date(resetAt).getTime() - Date.now()) / 1000));
   return { ok: count <= limit, remaining: Math.max(0, limit - count), retryAfter };
 }
@@ -35,4 +40,13 @@ export async function resetRateLimit(key) {
 /** Occasionally purge expired buckets so the table stays small. */
 export async function pruneRateLimits() {
   await prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });
+}
+
+/** Delete expired rate-limit buckets and expired sign-in sessions; both store IP addresses. */
+export async function pruneExpired() {
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.rateLimit.deleteMany({ where: { resetAt: { lt: now } } }),
+    prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
+  ]);
 }

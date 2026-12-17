@@ -612,3 +612,28 @@ dialog::backdrop {
   background: rgba(10, 20, 38, 0.55);
   backdrop-filter: blur(3px);
 }
+
+/* ---- Print (checklists and order pages print cleanly) -------------- */
+
+.tv-print-only {
+  display: none;
+}
+
+@media print {
+  .skip-link,
+  [data-tone],
+  #contact,
+  footer,
+  .tv-no-print {
+    display: none !important;
+  }
+
+  /* Printable sheets skip the photo banner; they print their own title. */
+  body:has(.tv-print-sheet) #main > section:first-child {
+    display: none !important;
+  }
+
+  .tv-print-only {
+    display: block !important;
+  }
+}

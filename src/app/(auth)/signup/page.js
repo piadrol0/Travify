@@ -21,6 +21,8 @@ export default async function SignupPage({ searchParams }) {
       footer={
         <>
           Already have an account? <Link href={loginHref}>Sign in</Link>
+          <br />
+          See what we store and why in our <Link href="/privacy">privacy notice</Link>.
         </>
       }
     >

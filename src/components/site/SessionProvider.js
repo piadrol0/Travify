@@ -7,8 +7,10 @@ const SessionContext = createContext({
   user: null,
   unread: 0,
   notifications: [],
+  cartCount: 0,
   refresh: async () => {},
   setUnread: () => {},
+  setCartCount: () => {},
 });
 
 /**
@@ -16,14 +18,14 @@ const SessionContext = createContext({
  * (user-specific data is never baked into the server-rendered HTML).
  */
 export function SessionProvider({ children }) {
-  const [state, setState] = useState({ status: "loading", user: null, unread: 0, notifications: [] });
+  const [state, setState] = useState({ status: "loading", user: null, unread: 0, notifications: [], cartCount: 0 });
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/me", { cache: "no-store", credentials: "same-origin" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setState({ status: "ready", user: data.user, unread: data.unread, notifications: data.notifications });
+      setState({ status: "ready", user: data.user, unread: data.unread, notifications: data.notifications, cartCount: data.cartCount || 0 });
     } catch {
       setState((s) => ({ ...s, status: "error" }));
     }
@@ -35,7 +37,8 @@ export function SessionProvider({ children }) {
   }, [refresh]);
 
   const setUnread = useCallback((unread) => setState((s) => ({ ...s, unread })), []);
-  const value = useMemo(() => ({ ...state, refresh, setUnread }), [state, refresh, setUnread]);
+  const setCartCount = useCallback((cartCount) => setState((s) => ({ ...s, cartCount })), []);
+  const value = useMemo(() => ({ ...state, refresh, setUnread, setCartCount }), [state, refresh, setUnread, setCartCount]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

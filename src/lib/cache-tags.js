@@ -2,6 +2,7 @@
 export const TAGS = {
   destinations: "destinations",
   stays: "stays",
+  products: "products",
   posts: "posts",
   testimonials: "testimonials",
   settings: "settings",

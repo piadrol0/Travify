@@ -15,8 +15,9 @@ export const PRIMARY_NAV = [
   { href: "/destinations", label: "Destinations" },
   { href: "/stays", label: "Stays" },
   { href: "/blog", label: "Stories" },
+  { href: "/shop", label: "Shop" },
   { href: "/about", label: "About" },
-  { href: "#contact", label: "Contact" },
+  { href: "/contact", label: "Contact" },
 ];
 
 /** Mobile menu: home first, then the primary navigation. */
@@ -67,7 +68,8 @@ export const FOOTER_COLUMNS = [
     links: [
       { href: "/about", label: "About us" },
       { href: "/about#how-it-works", label: "How it works" },
-      { href: "/blog?category=guides", label: "Travel guides" },
+      { href: "/shop", label: "Travel shop" },
+      { href: "/contact", label: "Contact us" },
     ],
   },
   {
@@ -76,14 +78,24 @@ export const FOOTER_COLUMNS = [
       { href: "/destinations", label: "Destinations" },
       { href: "/stays", label: "Stays" },
       { href: "/blog", label: "Travel stories" },
+      { href: "/blog?category=guides", label: "Travel guides" },
+      { href: "/culture", label: "Culture notes" },
     ],
   },
   {
     title: "Help",
     links: [
       { href: "/about#faq", label: "FAQ" },
+      { href: "/tutorials", label: "Tutorials" },
+      { href: "/free-content", label: "Free checklists" },
+      { href: "/glossary", label: "Travel glossary" },
       { href: "/account", label: "My bookings" },
-      { href: "#contact", label: "Contact us" },
     ],
   },
+];
+
+/** Small links in the footer's bottom bar. */
+export const FOOTER_LEGAL = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/credits", label: "Photo credits" },
 ];

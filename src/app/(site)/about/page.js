@@ -42,12 +42,16 @@ const FAQ = [
     a: "Yes. Pending requests can be cancelled from My account. For changes to a confirmed trip, reply to your confirmation email or contact us.",
   },
   {
+    q: "How do shop orders work?",
+    a: "Add travel gear to your cart and send an order request. Nothing is charged on the website: we confirm stock, delivery cost and payment by email, and ship once you have paid. Signed-in customers can follow each order and cancel it while it is still pending.",
+  },
+  {
     q: "I forgot my password. What should I do?",
     a: "Use “Forgot password?” on the sign-in page. Our team verifies the request and sends you a secure link to choose a new password.",
   },
   {
     q: "How do I contact the Travify team?",
-    a: "Use the contact section at the bottom of any page, or reach us by the email address and phone number listed there.",
+    a: "Send us a message from the contact page, or use the email address and phone number listed there and at the bottom of every page. We reply within one working day.",
   },
 ];
 
@@ -119,7 +123,7 @@ export default function AboutPage() {
             Frequently asked questions
           </h2>
           <p className="tv-section-lead">Can&apos;t find what you need? Our team answers every message.</p>
-          <Link href="#contact" className="tv-btn tv-btn-secondary">
+          <Link href="/contact" className="tv-btn tv-btn-secondary">
             Contact us
           </Link>
         </div>
