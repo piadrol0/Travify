@@ -84,3 +84,14 @@
     display: none;
   }
 }
+
+.grid + :global(.tv-dots) {
+  margin-top: 10px;
+}
+
+/* On wider screens the tiles usually fit, so the empty dots row gives its space back. */
+@media (min-width: 641px) {
+  .grid + :global(.tv-dots[aria-hidden="true"]) {
+    min-height: 0;
+  }
+}

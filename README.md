@@ -35,18 +35,18 @@ sections and colour story are kept, and every button, form and link does somethi
 
 | Area | What it does |
 | --- | --- |
-| Header | Transparent over photo heroes, solid on scroll and on light pages; live search with destination, stay and story suggestions (a full-screen search sheet on phones), notification bell with unread count, account menu, slide-in menu drawer |
+| Header | Transparent over photo heroes, solid on scroll and on light pages; live search with destination, stay and story suggestions (a full-screen search sheet on phones), notification bell with unread count, account menu. Below 1024 px the bar keeps only the logo, search, cart and menu; the slide-in menu (open and close animations, focus kept inside, page locked behind it) holds the navigation, guides and the account links |
 | Hero | “Explore The World With Travify” over full-bleed photography, with a link to every destination |
 | Trip finder | A boarding-pass style finder (*Where · When · Landscape*) that leads to filtered destination results; the chosen date pre-fills bookings |
-| Recommended destinations | Swipeable scroll-snap carousel of featured destinations with previous / next buttons, *Book now* and a link to each detail page |
-| Browse by landscape | Photo tiles for each landscape type with live trip counts |
+| Recommended destinations | Swipeable scroll-snap carousel of featured destinations with previous / next buttons, page dots, *Book now* and a link to each detail page |
+| Browse by landscape | Photo tiles for each landscape type with live trip counts (a swipeable row with page dots on phones) |
 | Elevate your adventures | Feature highlights (copy in `src/lib/site.js`) |
-| Top stay picks | Interactive card deck (previous / next buttons and arrow keys) linking to each stay page and *Book this stay* |
+| Top stay picks | Interactive card deck (previous / next buttons, dots, swipe and arrow keys) linking to each stay page and *Book this stay* |
 | Stories | Latest stories; full stories page with a featured story, categories, search and pagination |
-| Testimonials | Quote carousel with ratings, dots, arrow keys, swipe and a pause control (also pauses on hover and focus, and stays still for reduced motion) |
+| Testimonials | Quote carousel with ratings, dots, arrow keys and swipe. It rotates once through the quotes and stops, pauses on hover and focus, and stays still for reduced motion |
 | Reach out anytime | Newsletter sign-up stored in the database, with success and error states |
-| Footer | Contact details and social links editable from the admin panel, navigation to every section (shop, culture notes, tutorials, checklists, glossary, FAQ), privacy notice and photo credits |
-| Destinations | Search, landscape filter chips, sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
+| Footer | Contact details and social links editable from the admin panel, navigation to every section (shop, culture notes, tutorials, checklists, glossary, FAQ), privacy notice, photo credits and the *Designed & Developed by Ravand* credit (opens ravand.dev in a new tab) |
+| Destinations | 30 trips in 20 countries (trips without a photo stay hidden drafts, see the [content update](#december-2026-content-update)). Search, landscape filter chips, a country filter (`?country=`), sorting, pagination and an empty state with a clear reset; detail pages with highlights, *What's included*, a booking card, a sticky booking bar on phones and related trips |
 | Stays | `/stays` listing and a page per stay (`/stays/<slug>`) with amenities, guest capacity, nightly price and the same booking card and phone booking bar |
 | Booking | Validated booking requests (destinations and stays) with nights × price estimates for stays, reference numbers such as `TRV-7KQ2M9`, a boarding-pass confirmation and rate limiting |
 | Accounts | Sign up, sign in, *My account* with bookings, cancellation of pending requests, notifications, profile and password change |
@@ -346,6 +346,19 @@ tests/unit, tests/e2e   automated tests
   `npm run db:seed` to add the eight sample products (existing data is not touched).
 - The sample products, prices, culture notes, tutorials and checklists are starting content: review them before launch.
   Products are edited in the admin panel; the other texts live in `src/content/`.
+
+### December 2026 content update
+
+- 22 more destinations in 20 countries (11 of them new: Canada, Croatia, Greece, Iceland, Italy, Japan, Morocco,
+  New Zealand, Peru, Spain and Thailand), with culture notes for each new country. The trips are in
+  `prisma/seed-destinations-2026-12.mjs`; no migration is needed.
+- Run `npm run db:seed`. It adds the trips once per database and records that in the activity log, so a trip
+  deleted in the admin panel later is not added back. Slugs that already exist are skipped.
+- Each trip expects its photo at the path in its `image` field (`public/images/destinations/<name>.jpg`). A trip whose
+  photo is missing is added as a hidden draft. Add the photos (about 2000 px wide) and run `npm run db:seed` again:
+  drafts whose photo is now in place are published, unless someone edited them in the admin panel. You can also
+  upload a photo and publish a draft from the admin panel. Add each photographer to `src/lib/credits.js`.
+- The admin destination form suggests the country names already in use, so filters and culture notes stay consistent.
 
 ### Redesign upgrade notes
 

@@ -18,7 +18,7 @@
   display: flex;
   gap: var(--gap);
   margin: 0 calc(-1 * var(--gutter));
-  padding: 4px var(--gutter) 28px;
+  padding: 4px var(--gutter) 20px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -35,6 +35,10 @@
   flex: 0 0 calc((100% - var(--gap) * (var(--per-view) - 1)) / var(--per-view));
   min-width: 0;
   scroll-snap-align: start;
+}
+
+.dots {
+  margin-top: 4px;
 }
 
 .empty {

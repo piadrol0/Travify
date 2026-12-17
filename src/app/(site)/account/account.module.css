@@ -217,21 +217,22 @@
 }
 
 @media (max-width: 900px) {
+  /* minmax(0, 1fr): without it the column grows to the width of the section links and the page scrolls sideways. */
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .side {
     position: static;
     gap: 14px;
+    min-width: 0;
   }
   .who {
     display: none;
   }
   .sideNav {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .sideNav a {
     gap: 8px;

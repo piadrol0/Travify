@@ -76,7 +76,7 @@ const SORTS = {
 };
 
 const cachedSearchDestinations = unstable_cache(
-  async ({ q, landscape, sort, page, perPage, maxPrice }) => {
+  async ({ q, landscape, country, sort, page, perPage, maxPrice }) => {
     const where = { published: true };
     if (q) {
       where.OR = [
@@ -87,6 +87,7 @@ const cachedSearchDestinations = unstable_cache(
       ];
     }
     if (landscape) where.landscape = landscape;
+    if (country) where.country = { equals: country, mode: "insensitive" };
     if (maxPrice) where.priceFrom = { lte: maxPrice };
     const [total, items] = await prisma.$transaction([
       prisma.destination.count({ where }),
@@ -104,9 +105,24 @@ const cachedSearchDestinations = unstable_cache(
   { tags: [TAGS.destinations], revalidate: HOUR }
 );
 
-export async function searchDestinations({ q = "", landscape = null, sort = "recommended", page = 1, perPage = 9, maxPrice = null } = {}) {
+export async function searchDestinations({ q = "", landscape = null, country = null, sort = "recommended", page = 1, perPage = 9, maxPrice = null } = {}) {
   await connection();
-  return cachedSearchDestinations({ q: q.trim().slice(0, 80), landscape, sort, page: Math.max(1, page), perPage, maxPrice });
+  return cachedSearchDestinations({ q: q.trim().slice(0, 80), landscape, country: country || null, sort, page: Math.max(1, page), perPage, maxPrice });
+}
+
+const cachedDestinationCountries = unstable_cache(
+  async () => {
+    const rows = await prisma.destination.groupBy({ by: ["country"], where: { published: true }, _count: { _all: true }, orderBy: { country: "asc" } });
+    return rows.map((r) => ({ country: r.country, count: r._count._all }));
+  },
+  ["destination-countries"],
+  { tags: [TAGS.destinations], revalidate: HOUR }
+);
+
+/** Countries that have published destinations, A to Z, with how many each. */
+export async function getDestinationCountries() {
+  await connection();
+  return cachedDestinationCountries();
 }
 
 const cachedDestinationBySlug = unstable_cache(

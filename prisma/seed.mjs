@@ -1,9 +1,13 @@
-// Idempotent seed: safe to run multiple times. Content tables are only filled when empty.
+// Idempotent seed: safe to run multiple times. Content tables are only filled when empty;
+// content updates (new destinations) are added once per database.
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword, PASSWORD_MIN_LENGTH } from "../src/lib/password.js";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { settings, destinations, stays, posts, testimonials, products } from "./seed-data.mjs";
+import { addedDestinations, CONTENT_UPDATE_ID } from "./seed-destinations-2026-12.mjs";
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set.");
@@ -96,11 +100,55 @@ async function upgradeSeedPhotos() {
   if (updated) console.log(`+ Updated photos on ${updated} existing rows.`);
 }
 
+const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
+const hasPhoto = (src) => existsSync(PUBLIC_DIR + src.replace(/^\//, ""));
+
+/**
+ * Content updates add destinations once per database. An entry in the activity log marks the
+ * update as applied, so a destination deleted in the admin panel later is never added again.
+ * A destination whose photo is not in public/ yet is added as a draft; once the photo is there,
+ * the next seed run publishes it, unless someone has edited it in the admin panel since.
+ */
+async function addContentUpdate() {
+  const marker = { action: "seed.content-update", entity: "Destination", entityId: CONTENT_UPDATE_ID };
+  const applied = await prisma.auditLog.findFirst({ where: marker, select: { id: true } });
+  if (!applied) {
+    const slugs = addedDestinations.map((d) => d.slug);
+    const taken = new Set((await prisma.destination.findMany({ where: { slug: { in: slugs } }, select: { slug: true } })).map((d) => d.slug));
+    const rows = addedDestinations.filter((d) => !taken.has(d.slug)).map((d) => ({ ...d, published: hasPhoto(d.image) }));
+    const drafts = rows.filter((d) => !d.published).length;
+    await prisma.$transaction([
+      prisma.destination.createMany({ data: rows }),
+      prisma.auditLog.create({
+        data: { ...marker, summary: `Added ${rows.length} destinations from the December 2026 content update${drafts ? ` (${drafts} drafts waiting for photos)` : ""}` },
+      }),
+    ]);
+    console.log(`+ Content update ${CONTENT_UPDATE_ID}: ${rows.length} destinations${drafts ? `, ${drafts} as drafts until their photos are added` : ""}.`);
+    return;
+  }
+
+  const drafts = await prisma.destination.findMany({
+    where: { slug: { in: addedDestinations.map((d) => d.slug) }, published: false },
+    select: { id: true, slug: true, image: true },
+  });
+  const seeded = new Map(addedDestinations.map((d) => [d.slug, d.image]));
+  const ready = drafts.filter((d) => d.image === seeded.get(d.slug) && hasPhoto(d.image));
+  if (!ready.length) return;
+  const edited = new Set(
+    (await prisma.auditLog.findMany({ where: { entity: "Destination", entityId: { in: ready.map((d) => d.id) } }, select: { entityId: true } })).map((e) => e.entityId)
+  );
+  const publish = ready.filter((d) => !edited.has(d.id));
+  if (!publish.length) return;
+  await prisma.destination.updateMany({ where: { id: { in: publish.map((d) => d.id) } }, data: { published: true } });
+  console.log(`+ Published ${publish.length} destination${publish.length === 1 ? "" : "s"} whose photos are now in place.`);
+}
+
 async function main() {
   await prisma.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1, ...settings } });
   console.log("+ Site settings ready.");
   await seedAdmin();
   await seedIfEmpty("Destinations", prisma.destination, destinations);
+  await addContentUpdate();
   await seedIfEmpty("Stays", prisma.stay, stays);
   await seedIfEmpty("Posts", prisma.post, posts, (p) => ({ ...p, publishedAt: new Date(p.publishedAt) }));
   await seedIfEmpty("Testimonials", prisma.testimonial, testimonials);

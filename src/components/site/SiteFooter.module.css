@@ -302,6 +302,26 @@
   margin: 0;
 }
 
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+
+.bottom .credit {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition:
+    color var(--tv-fast) var(--tv-ease),
+    text-decoration-color var(--tv-fast) var(--tv-ease);
+}
+
+.bottom .credit:hover {
+  text-decoration-color: currentColor;
+}
+
 .bottom ul {
   display: flex;
   gap: 20px;

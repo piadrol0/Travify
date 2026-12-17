@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { MdPause, MdPlayArrow } from "react-icons/md";
 import Stars from "@/components/ui/Stars";
+import { PageDots } from "@/components/ui/PageDots";
 import styles from "./Testimonials.module.css";
 
 const DELAY = 7000;
@@ -20,8 +20,13 @@ function initials(name) {
 export default function Testimonials({ testimonials }) {
   const count = testimonials.length;
   const [index, setIndex] = useState(0);
-  // Rotation is opt-out: it stops for people who prefer reduced motion and can be paused at any time.
+  /*
+   * The quotes rotate on their own for one round, then stay put. Rotation never starts for people who prefer
+   * reduced motion, waits while the slider is hovered or focused, and stops for good as soon as someone picks
+   * a quote, swipes or uses the arrow keys, so nobody has to chase moving text (WCAG 2.2.2).
+   */
   const [playing, setPlaying] = useState(true);
+  const shown = useRef(1);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const swipeStart = useRef(null);
@@ -41,14 +46,21 @@ export default function Testimonials({ testimonials }) {
   useEffect(() => {
     if (!rotating) return undefined;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") setIndex((i) => (i + 1) % count);
+      if (document.visibilityState !== "visible") return;
+      shown.current += 1;
+      setIndex((i) => (i + 1) % count);
+      if (shown.current > count) setPlaying(false);
     }, DELAY);
     return () => clearInterval(timer);
   }, [rotating, count, index]);
 
   if (!count) return null;
 
-  const go = (step) => setIndex((i) => (i + step + count) % count);
+  const show = (next) => {
+    setPlaying(false);
+    setIndex(((next % count) + count) % count);
+  };
+  const go = (step) => show(index + step);
 
   const onKeyDown = (event) => {
     if (event.key === "ArrowRight") go(1);
@@ -123,28 +135,14 @@ export default function Testimonials({ testimonials }) {
         </div>
 
         {count > 1 && (
-          <div className={styles.controls}>
-            <div className={styles.dots}>
-              {testimonials.map((t, i) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={styles.dot}
-                  aria-label={`Show quote ${i + 1} of ${count}`}
-                  aria-current={i === index ? "true" : undefined}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className={styles.toggle}
-              onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pause quote rotation" : "Play quote rotation"}
-            >
-              {playing ? <MdPause aria-hidden="true" /> : <MdPlayArrow aria-hidden="true" />}
-            </button>
-          </div>
+          <PageDots
+            pages={count}
+            current={index}
+            onSelect={show}
+            label="Traveller quotes"
+            itemLabel={(i, n) => `Show quote ${i + 1} of ${n}`}
+            className={styles.dots}
+          />
         )}
       </div>
     </section>

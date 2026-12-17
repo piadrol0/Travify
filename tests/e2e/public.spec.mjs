@@ -147,16 +147,39 @@ test.describe("navigation and search", () => {
     await expect(page).toHaveURL(/landscape=fjord/);
     await expect(page.getByText("1 destination match your search")).toBeVisible();
     await page.getByRole("link", { name: "All landscapes" }).click();
-    await expect(page.getByText(/^8 destinations$/)).toBeVisible();
+    await expect(page).not.toHaveURL(/landscape=/);
+    await expect(page.getByText(/^\d+ destinations$/)).toBeVisible();
+  });
+
+  test("the country filter narrows destinations and can be removed", async ({ page }) => {
+    await page.goto("/destinations");
+    await page.getByLabel("Country").selectOption("norway");
+    await expect(page).toHaveURL(/country=norway/);
+    await expect(page.getByText("2 destinations match your search")).toBeVisible();
+    const locations = await page.locator("main ul li article").getByText(/, Norway$/).count();
+    expect(locations).toBe(2);
+    await page.getByRole("link", { name: "Remove Norway filter" }).click();
+    await expect(page).not.toHaveURL(/country=/);
+    // An unknown country is ignored instead of showing an empty page.
+    await page.goto("/destinations?country=atlantis");
+    await expect(page.getByText(/^\d+ destinations$/)).toBeVisible();
   });
 
   test("sorting works on the destinations page", async ({ page }) => {
+    const prices = async () =>
+      (await page.locator("main ul li article").getByText(/^\$[\d,]+$/).allTextContents()).map((t) => Number(t.replace(/[^\d]/g, "")));
     await page.goto("/destinations");
     await page.getByLabel("Sort").selectOption("price-asc");
     await expect(page).toHaveURL(/sort=price-asc/);
     await expect(page.locator("main ul li h2").first()).toHaveText("Sunset Cruise in White Haven Beach");
+    const up = await prices();
+    expect(up.length).toBeGreaterThan(1);
+    expect(up).toEqual([...up].sort((a, b) => a - b));
     await page.getByLabel("Sort").selectOption("price-desc");
-    await expect(page.locator("main ul li h2").first()).toHaveText("Lofoten Islands Escape");
+    await expect(page).toHaveURL(/sort=price-desc/);
+    await expect(page.locator("main ul li h2").first()).not.toHaveText("Sunset Cruise in White Haven Beach");
+    const down = await prices();
+    expect(down).toEqual([...down].sort((a, b) => b - a));
   });
 
   test("blog category tabs and search filter stories", async ({ page }) => {
@@ -174,28 +197,50 @@ test.describe("navigation and search", () => {
     await page.goto("/");
     const section = page.locator("#stays");
     await expect(section.getByRole("heading", { name: "Hotel Senggigi" })).toBeVisible();
+    const dots = section.getByRole("group", { name: "Stay picks" });
+    await expect(dots.getByRole("button")).toHaveCount(3);
     await section.getByRole("button", { name: "Next stay" }).click();
-    await expect(section.getByText("2 / 3")).toBeVisible();
+    await expect(dots.getByRole("button", { name: "Show stay 2 of 3" })).toHaveAttribute("aria-current", "true");
     await expect(section.getByRole("heading", { name: "Coral Island Villa" })).toBeVisible();
     await section.getByRole("button", { name: "Previous stay" }).click();
     await section.getByRole("button", { name: "Previous stay" }).click();
-    await expect(section.getByText("3 / 3")).toBeVisible();
+    await expect(dots.getByRole("button", { name: "Show stay 3 of 3" })).toHaveAttribute("aria-current", "true");
+    await dots.getByRole("button", { name: "Show stay 1 of 3" }).click();
+    await expect(section.getByRole("heading", { name: "Hotel Senggigi" })).toBeVisible();
+    await dots.getByRole("button", { name: "Show stay 3 of 3" }).click();
     await section.getByRole("link", { name: "View stay Ericeira Surf Lodge" }).click();
     await expect(page).toHaveURL(/\/stays\/ericeira-surf-lodge$/);
     await expect(page.getByRole("heading", { level: 2, name: "Amenities" })).toBeVisible();
   });
 
-  test("testimonial rotation can be paused and stays still for reduced motion", async ({ page }) => {
+  test("testimonial dots switch quotes and rotation stays still for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const quotes = page.getByRole("region", { name: "What travellers say" });
-    await quotes.getByRole("button", { name: "Pause quote rotation" }).click();
-    await expect(quotes.getByRole("button", { name: "Play quote rotation" })).toBeVisible();
-    await quotes.getByRole("button", { name: "Play quote rotation" }).click();
-    await expect(quotes.getByRole("button", { name: "Pause quote rotation" })).toBeVisible();
+    // Sliders have no pause button: dots, swipe and arrow keys move them, and rotation stops after one round.
+    await expect(quotes.getByRole("button", { name: /pause/i })).toHaveCount(0);
+    // Other tests may add testimonials, so the number of quotes is read from the page.
+    const dots = quotes.getByRole("group", { name: "Traveller quotes" });
+    await expect(dots.getByRole("button").first()).toBeVisible();
+    const n = await dots.getByRole("button").count();
+    expect(n).toBeGreaterThan(1);
+    await expect(dots.getByRole("button", { name: `Show quote 1 of ${n}` })).toHaveAttribute("aria-current", "true");
+    await dots.getByRole("button", { name: `Show quote 2 of ${n}` }).click();
+    await expect(dots.getByRole("button", { name: `Show quote 2 of ${n}` })).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(8000);
+    await expect(dots.getByRole("button", { name: `Show quote 2 of ${n}` })).toHaveAttribute("aria-current", "true");
+  });
 
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.reload();
-    await expect(quotes.getByRole("button", { name: "Play quote rotation" })).toBeVisible();
+  test("recommended destinations carousel pages with its dots", async ({ page }) => {
+    await page.goto("/");
+    const dots = page.getByRole("group", { name: "Recommended destinations pages" });
+    await expect(dots.getByRole("button").first()).toBeVisible();
+    const count = await dots.getByRole("button").count();
+    expect(count).toBeGreaterThan(1);
+    await expect(dots.getByRole("button").first()).toHaveAttribute("aria-current", "true");
+    await dots.getByRole("button").nth(1).click();
+    await expect(dots.getByRole("button").nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("button", { name: "Previous destinations" })).toBeEnabled();
   });
 
   test("mobile menu drawer opens, navigates and closes with Escape", async ({ page }) => {
@@ -205,11 +250,21 @@ test.describe("navigation and search", () => {
     const drawer = page.getByRole("dialog", { name: "Site menu" });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Culture notes" })).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "Close menu" })).toBeFocused();
+    // Guests see the bell in the menu-free desktop header only; on phones the header stays uncluttered.
+    await expect(page.getByRole("button", { name: "Notifications" })).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await page.getByRole("button", { name: "Open menu" }).click();
     await drawer.getByRole("link", { name: "Stories" }).click();
     await expect(page).toHaveURL(/\/blog$/);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(drawer.getByRole("link", { name: "Stories" })).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test("mobile search sheet finds destinations", async ({ page }) => {
@@ -236,6 +291,11 @@ test.describe("navigation and search", () => {
       const res = await page.request.get(href.split("#")[0]);
       expect(res.status(), href).toBe(200);
     }
+    const credit = page.getByRole("link", { name: /Designed & Developed by Ravand/ });
+    await expect(credit).toHaveAttribute("href", "https://ravand.dev");
+    await expect(credit).toHaveAttribute("target", "_blank");
+    await expect(credit).toHaveAttribute("rel", /noopener/);
+    await expect(credit).toHaveAttribute("rel", /noreferrer/);
     await page.getByRole("link", { name: "Photo credits" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Photo credits" })).toBeVisible();
     await page.getByRole("contentinfo").getByRole("link", { name: "Privacy", exact: true }).click();

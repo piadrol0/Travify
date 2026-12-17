@@ -3,17 +3,17 @@ import { IoClose } from "react-icons/io5";
 import PageHero from "@/components/site/PageHero";
 import TripFinder from "@/components/home/TripFinder";
 import DestinationCard from "@/components/destinations/DestinationCard";
-import SortSelect from "@/components/destinations/SortSelect";
+import ListingSelect from "@/components/destinations/ListingSelect";
 import Pagination from "@/components/site/Pagination";
 import styles from "@/components/destinations/DestinationsListing.module.css";
-import { searchDestinations } from "@/lib/data/public";
+import { getDestinationCountries, searchDestinations } from "@/lib/data/public";
 import { DESTINATION_SORTS, LANDSCAPES, LANDSCAPE_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { qs } from "@/lib/admin-query";
 
 export const metadata = {
   title: "Destinations",
-  description: "Browse hand-picked Travify destinations: beaches, mountains, fjords, islands and cities. Filter by landscape and book online.",
+  description: "Browse hand-picked Travify destinations: beaches, mountains, fjords, islands and cities. Filter by landscape or country and book online.",
   alternates: { canonical: "/destinations" },
 };
 
@@ -30,9 +30,13 @@ export default async function DestinationsPage({ searchParams }) {
   const page = Math.max(1, Number.parseInt(str(sp.page), 10) || 1);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(str(sp.date)) ? sp.date : "";
 
-  const result = await searchDestinations({ q, landscape, sort, page, perPage: 9 });
-  const hasFilters = Boolean(q || landscape || date);
-  const base = { q, landscape: landscape?.toLowerCase(), date, sort: sort === "recommended" ? "" : sort };
+  const countries = await getDestinationCountries();
+  const countryParam = str(sp.country).trim().toLowerCase();
+  const country = countries.find((c) => c.country.toLowerCase() === countryParam)?.country || null;
+
+  const result = await searchDestinations({ q, landscape, country, sort, page, perPage: 9 });
+  const hasFilters = Boolean(q || landscape || country || date);
+  const base = { q, landscape: landscape?.toLowerCase(), country: country?.toLowerCase(), date, sort: sort === "recommended" ? "" : sort };
   const without = (key) => `/destinations${qs({ ...base, [key]: "" })}`;
   const withLandscape = (value) => `/destinations${qs({ ...base, landscape: value, page: "" })}`;
 
@@ -82,6 +86,11 @@ export default async function DestinationsPage({ searchParams }) {
                     {LANDSCAPE_LABELS[landscape]} <IoClose aria-hidden="true" />
                   </Link>
                 )}
+                {country && (
+                  <Link href={without("country")} className={styles.filter} aria-label={`Remove ${country} filter`}>
+                    {country} <IoClose aria-hidden="true" />
+                  </Link>
+                )}
                 {date && (
                   <Link href={without("date")} className={styles.filter} aria-label="Remove travel date">
                     {formatDate(date)} <IoClose aria-hidden="true" />
@@ -93,7 +102,16 @@ export default async function DestinationsPage({ searchParams }) {
               </div>
             )}
           </div>
-          <SortSelect value={sort} />
+          <div className={styles.selects}>
+            <ListingSelect
+              name="country"
+              label="Country"
+              value={country?.toLowerCase() || ""}
+              fallback=""
+              options={[{ value: "", label: "All countries" }, ...countries.map((c) => ({ value: c.country.toLowerCase(), label: `${c.country} (${c.count})` }))]}
+            />
+            <ListingSelect name="sort" label="Sort" value={sort} fallback="recommended" options={DESTINATION_SORTS} />
+          </div>
         </div>
 
         {result.items.length > 0 ? (
@@ -123,7 +141,7 @@ export default async function DestinationsPage({ searchParams }) {
           page={result.page}
           pages={result.pages}
           basePath="/destinations"
-          params={{ q, landscape: landscape?.toLowerCase(), sort: sort === "recommended" ? "" : sort, date }}
+          params={{ q, landscape: landscape?.toLowerCase(), country: country?.toLowerCase(), sort: sort === "recommended" ? "" : sort, date }}
         />
       </div>
     </>

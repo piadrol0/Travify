@@ -69,21 +69,23 @@
   color: var(--tv-deep);
 }
 
-.counter {
-  min-width: 44px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
 .all {
   margin-top: 28px;
 }
 
 /* ---- Deck ---- */
 
+.deckWrap {
+  min-width: 0;
+}
+
+.dots {
+  margin-top: 18px;
+}
+
 .deck {
   position: relative;
+  touch-action: pan-y;
   padding-bottom: 28px;
   border-radius: var(--r-xl);
 }

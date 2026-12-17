@@ -9,8 +9,9 @@ import styles from "./Admin.module.css";
 
 function ImageInput({ field, current, error }) {
   const [preview, setPreview] = useState(null);
+  const [missing, setMissing] = useState(false);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
-  const shown = preview || current;
+  const shown = preview || (missing ? null : current);
   const id = `f-${field.name}`;
   return (
     <div className={`${formStyles.field} ${styles.span2}`}>
@@ -23,9 +24,9 @@ function ImageInput({ field, current, error }) {
           {shown ? (
             // Local object URLs and uploaded images are shown as-is in the editor preview.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shown} alt="Selected image preview" />
+            <img src={shown} alt="Selected image preview" onError={() => !preview && setMissing(true)} />
           ) : (
-            <span>No image yet</span>
+            <span>{current && missing ? "Photo file not found. Upload one to replace it." : "No image yet"}</span>
           )}
         </div>
         <div style={{ display: "grid", gap: 6 }}>
@@ -61,8 +62,10 @@ function ImageInput({ field, current, error }) {
 /**
  * Config-driven admin form bound to a Server Action.
  * The action returns { ok:false, error?, fieldErrors?, values? } on failure and redirects on success.
+ * `suggestions` maps a text field's name to values offered while typing (for example existing countries),
+ * so the same name is spelled the same way everywhere.
  */
-export default function AdminForm({ action, fields, initial = {}, submitLabel = "Save", cancelHref, children }) {
+export default function AdminForm({ action, fields, initial = {}, suggestions = {}, submitLabel = "Save", cancelHref, children }) {
   const [state, formAction] = useActionState(action, null);
   const values = state?.values || {};
   const errors = state?.fieldErrors || {};
@@ -143,10 +146,19 @@ export default function AdminForm({ action, fields, initial = {}, submitLabel = 
               step={f.step}
               inputMode={f.type === "number" ? "numeric" : undefined}
               defaultValue={f.type === "password" ? undefined : valueOf(f)}
+              list={suggestions[f.name]?.length ? `f-${f.name}-options` : undefined}
+              autoComplete={suggestions[f.name]?.length ? "off" : undefined}
             />
           );
         })}
       </div>
+      {Object.entries(suggestions).map(([name, list]) => (
+        <datalist key={name} id={`f-${name}-options`}>
+          {list.map((v) => (
+            <option key={v} value={v} />
+          ))}
+        </datalist>
+      ))}
       {children}
       <div className={styles.formFooter}>
         {cancelHref && (

@@ -213,6 +213,11 @@
   .signIn {
     display: none;
   }
+  /* On phones and tablets the menu holds the account and the sign-in buttons. */
+  .avatarButton,
+  .guestBell {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -228,7 +233,7 @@
   .logoSvg {
     width: 110px;
   }
-  .avatarButton {
-    display: none;
+  .iconButton {
+    width: 42px;
   }
 }

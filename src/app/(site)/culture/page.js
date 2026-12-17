@@ -27,7 +27,7 @@ export default async function CulturePage() {
         <p className={styles.intro}>
           Short notes from our team for every country we travel to. They won&apos;t cover everything, but they will help you start each day on the right foot.
         </p>
-        <ul className={listing.quick} aria-label="Jump to a country">
+        <ul className={`${listing.quick} ${styles.jump}`} aria-label="Jump to a country">
           {cultureGuides.map((g) => (
             <li key={g.id}>
               <a href={`#${g.id}`} className={listing.chip}>

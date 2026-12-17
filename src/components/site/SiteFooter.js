@@ -107,7 +107,14 @@ export default async function SiteFooter() {
           </div>
 
           <div className={styles.bottom}>
-            <p>© {year} Travify. All rights reserved.</p>
+            <div className={styles.meta}>
+              <p>© {year} Travify. All rights reserved.</p>
+              <p>
+                <a href="https://ravand.dev" target="_blank" rel="noopener noreferrer" className={styles.credit}>
+                  Designed &amp; Developed by Ravand<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            </div>
             <ul>
               {FOOTER_LEGAL.map((l) => (
                 <li key={l.href}>

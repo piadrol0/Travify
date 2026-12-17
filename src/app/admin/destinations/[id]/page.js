@@ -4,6 +4,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import AdminForm from "@/components/admin/AdminForm";
 import { destinationFields } from "@/components/admin/form-configs";
 import { requireStaff } from "@/lib/auth";
+import { destinationCountries } from "@/lib/data/admin";
 import { prisma } from "@/lib/db";
 import { updateDestination } from "../../_actions/destinations";
 
@@ -28,7 +29,7 @@ export default async function EditDestinationPage({ params }) {
           ) : null
         }
       />
-      <AdminForm action={updateDestination.bind(null, d.id)} fields={destinationFields} initial={d} submitLabel="Save changes" cancelHref="/admin/destinations" />
+      <AdminForm action={updateDestination.bind(null, d.id)} fields={destinationFields} suggestions={{ country: await destinationCountries() }} initial={d} submitLabel="Save changes" cancelHref="/admin/destinations" />
     </>
   );
 }
