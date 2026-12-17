@@ -1,6 +1,6 @@
 import path from "node:path";
 import { test, expect } from "@playwright/test";
-import { ADMIN, isoDate, login, uniqueEmail } from "./helpers.mjs";
+import { ADMIN, isoDate, login, readReference, signup, uniqueEmail } from "./helpers.mjs";
 
 const IMAGE = path.resolve("public/images/destinations/lofoten.jpg");
 
@@ -13,9 +13,9 @@ test.describe("admin access control", () => {
   test("anonymous visitors are sent to the login page and back after signing in", async ({ page }) => {
     await page.goto("/admin/destinations");
     await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Fdestinations/);
-    await page.getByPlaceholder("Email").fill(ADMIN.email);
-    await page.getByPlaceholder("Password").fill(ADMIN.password);
-    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.getByLabel("Email").fill(ADMIN.email);
+    await page.getByLabel("Password", { exact: true }).fill(ADMIN.password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/destinations$/);
     await expect(page.getByRole("heading", { level: 1, name: "Destinations" })).toBeVisible();
   });
@@ -79,7 +79,7 @@ test.describe("admin content management", () => {
   test("dashboard shows live metrics", async ({ page }) => {
     await loginAsAdmin(page);
     await expect(page.getByText("Waiting for confirmation")).toBeVisible();
-    await expect(page.getByText("Connected ·")).toBeVisible();
+    await expect(page.getByText(/^Connected \(\d+ ms\)$/)).toBeVisible();
     await expect(page.getByRole("img", { name: /Bookings per day over the last 30 days/ })).toBeVisible();
   });
 
@@ -98,6 +98,7 @@ test.describe("admin content management", () => {
     await page.getByLabel("Price from (USD per person)").fill("777");
     await page.getByLabel("Duration (days)").fill("3");
     await page.getByLabel("Card summary").fill("A short test escape through a quiet Norwegian fjord.");
+    await page.getByLabel("What's included").fill("Fjord kayak session\n\nLocal guide for the whole trip");
     await page.getByLabel("Full description").fill("First paragraph of the description.\n\nSecond paragraph of the description.");
     await page.locator('input[type="file"][name="imageFile"]').setInputFiles(IMAGE);
     await page.getByRole("checkbox", { name: /Featured/ }).check();
@@ -110,7 +111,10 @@ test.describe("admin content management", () => {
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
     await page.getByRole("link", { name: title, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText("$777", { exact: true })).toBeVisible();
+    const aside = page.getByRole("complementary", { name: `Book ${title}` });
+    await expect(aside.getByText("$777", { exact: true })).toBeVisible();
+    const included = page.getByRole("region", { name: "What's included" });
+    await expect(included.getByRole("listitem")).toHaveText(["Fjord kayak session", "Local guide for the whole trip"]);
     const imgSrc = await page.locator("section img").first().getAttribute("src");
     expect(decodeURIComponent(imgSrc)).toContain("/api/media/");
     const slugUrl = page.url();
@@ -122,7 +126,7 @@ test.describe("admin content management", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(/notice=updated/);
     await page.goto(slugUrl);
-    await expect(page.getByText("$888", { exact: true })).toBeVisible();
+    await expect(aside.getByText("$888", { exact: true })).toBeVisible();
 
     // Delete with confirmation.
     await page.goto("/admin/destinations?q=Test+Fjord+Escape");
@@ -141,7 +145,7 @@ test.describe("admin content management", () => {
     await page.getByLabel("Excerpt").fill("An excerpt written by the automated test suite.");
     await page.getByLabel("Content").fill("Paragraph one of the story.\n\nParagraph two of the story.");
     await page.locator('input[type="file"][name="imageFile"]').setInputFiles(IMAGE);
-    await page.getByRole("button", { name: "Create post" }).click();
+    await page.getByRole("button", { name: "Create story" }).click();
     await expect(page).toHaveURL(/\/admin\/posts\?notice=created/);
     await page.goto("/blog?category=culture");
     await page.getByRole("link", { name: title }).click();
@@ -156,6 +160,36 @@ test.describe("admin content management", () => {
     await expect(page).toHaveURL(/\/admin\/testimonials\?notice=created/);
     await page.goto("/");
     await expect(page.getByText("The automated tests loved this trip more than anything").first()).toBeVisible();
+  });
+
+  test("stay creation publishes a stay page with amenities", async ({ page }) => {
+    const name = `Test Harbour Loft ${Date.now()}`;
+    await loginAsAdmin(page, "/admin/stays/new");
+    await page.getByLabel("Name", { exact: true }).fill(name);
+    await page.getByLabel("Catalogue code").fill("099");
+    await page.getByLabel("Location", { exact: true }).fill("Bergen, Norway");
+    await page.getByLabel("Price per night (USD)").fill("210");
+    await page.getByLabel("Maximum guests").fill("3");
+    await page.getByLabel("Summary").fill("A bright loft above the old harbour, two minutes from the fish market.");
+    await page.getByLabel("Amenities").fill("Harbour view\nFast Wi-Fi\nBike storage");
+    await page.getByLabel("Full description").fill("Wooden beams and big windows.\n\nThe harbour is right outside.");
+    await page.locator('input[type="file"][name="imageFile"]').setInputFiles(IMAGE);
+    await page.getByRole("button", { name: "Create stay" }).click();
+    await expect(page).toHaveURL(/\/admin\/stays\?notice=created/);
+
+    await page.goto("/stays");
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(/\/stays\/test-harbour-loft-\d+$/);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Amenities" }).getByRole("listitem")).toHaveText(["Harbour view", "Fast Wi-Fi", "Bike storage"]);
+    await expect(page.getByText("Up to 3 guests")).toBeVisible();
+    await expect(page.getByRole("complementary", { name: `Book ${name}` }).getByText("$210", { exact: true })).toBeVisible();
+
+    // Clean up so later tests see the seeded set of stays.
+    await page.goto("/admin/stays");
+    await page.getByRole("button", { name: `Delete “${name}”` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
   });
 
   test("stays can be hidden from the home page", async ({ page }) => {
@@ -183,20 +217,13 @@ test.describe("admin content management", () => {
     const travellerContext = await browser.newContext();
     const traveller = await travellerContext.newPage();
     const email = uniqueEmail("booker");
-    await traveller.goto("/signup");
-    await traveller.getByPlaceholder("Full name").fill("Bea Booker");
-    await traveller.getByPlaceholder("Email").fill(email);
-    await traveller.getByPlaceholder("Password (10+ characters)").fill("BookerPass2026");
-    await traveller.getByPlaceholder("Confirm password").fill("BookerPass2026");
-    await traveller.getByRole("button", { name: "Create Account" }).click();
-    await expect(traveller).toHaveURL(/\/account$/);
+    await signup(traveller, { name: "Bea Booker", email, password: "BookerPass2026" });
     await traveller.goto("/destinations/lofoten-islands-escape");
-    await traveller.getByRole("button", { name: "Book Now" }).click();
+    await traveller.getByRole("button", { name: "Request booking" }).click();
     const dialog = traveller.getByRole("dialog", { name: "Book Lofoten Islands Escape" });
     await dialog.getByLabel("Travel date").fill(isoDate(90));
     await dialog.getByRole("button", { name: "Send booking request" }).click();
-    const refText = await traveller.getByText(/Reference TRV-/).textContent();
-    const reference = refText.match(/TRV-[A-Z0-9]{6}/)[0];
+    const reference = await readReference(traveller);
 
     // Admin finds it, confirms it and adds a note.
     await loginAsAdmin(page, "/admin/bookings");
@@ -228,8 +255,8 @@ test.describe("admin content management", () => {
     const email = uniqueEmail("subscriber");
     await page.goto("/");
     await page.getByLabel("Email address").fill(email);
-    await page.getByRole("button", { name: "Submit" }).click();
-    await expect(page.getByText(/You're on the list/)).toBeVisible();
+    await page.getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.getByText(/You're subscribed/)).toBeVisible();
 
     await loginAsAdmin(page, "/admin/subscribers");
     await page.getByLabel("Search").fill(email);
@@ -253,7 +280,7 @@ test.describe("admin content management", () => {
     await expect(page).toHaveURL(/notice=saved/);
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/travify.test");
-    await expect(page.getByRole("link", { name: "(+98) 900 000 0000" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "(+98) 900 000 0000" }).first()).toBeVisible();
   });
 
   test("activity log records admin actions", async ({ page }) => {

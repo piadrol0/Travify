@@ -1,82 +1,123 @@
-.body {
-  width: 100%;
-  min-height: 100vh;
-  padding: 100px 16px;
-  background-color: rgb(144, 144, 144);
-}
-
-.page404 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 70%;
-  min-height: 600px;
-  margin: 0 auto;
-  padding: 20px 0 40px;
-  border: 1px solid gray;
-  border-radius: var(--tv-radius-lg);
-  background-color: rgb(61, 61, 61);
-}
-
-.part1404 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 300px;
-  font-size: 200px;
-  color: grey;
-}
-
-.part2404 {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  min-height: 120px;
-  text-align: center;
-}
-
-.part2404 h1 {
-  margin: 0;
-  font-size: clamp(34px, 8vw, 80px);
-  font-weight: 500;
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  padding-bottom: 64px;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(101, 200, 255, 0.18), transparent 60%),
+    var(--tv-deep);
   color: #fff;
 }
 
-.part3404 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  width: 80%;
-  min-height: 140px;
-  margin: 0 auto;
-  text-align: center;
-  color: rgb(220, 220, 220);
+.route {
+  position: absolute;
+  inset: 12% 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 420px;
+  fill: none;
+  stroke: rgba(101, 200, 255, 0.35);
+  stroke-width: 2;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
 }
 
-.part3404 p {
+.brandBar {
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+}
+
+.brand {
+  display: block;
+  width: 132px;
+  color: #fff;
+  line-height: 0;
+}
+
+.brand svg {
+  width: 100%;
+  height: auto;
+}
+
+.inner {
+  max-width: calc(720px + var(--gutter) * 2);
+  padding-top: clamp(48px, 9vh, 120px);
+}
+
+.code {
   margin: 0;
+  color: var(--tv-sky);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.title {
+  margin-top: 10px;
+  font-size: var(--fs-h1);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.message {
+  max-width: 52ch;
+  margin: 14px 0 0;
+  font-size: var(--fs-lead);
+  color: var(--tv-on-dark-2);
+}
+
+.ticket {
+  margin-top: 36px;
+  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.35));
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
 }
 
-@media (max-width: 768px) {
-  .body {
-    padding: 60px 16px;
-  }
-  .page404 {
-    width: 100%;
-    min-height: 480px;
-  }
-  .part1404 {
-    height: 200px;
-    font-size: 140px;
-  }
+.links {
+  margin-top: 40px;
+}
+
+.links p {
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--tv-on-dark-2);
+}
+
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--r-pill);
+  color: #fff;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition:
+    background-color var(--tv-fast) var(--tv-ease),
+    color var(--tv-fast) var(--tv-ease);
+}
+
+.links a:hover {
+  background: #fff;
+  color: var(--tv-deep);
+}
+
+/* When rendered inside the site layout, the fixed site header provides the brand. */
+.withHeader {
+  padding-top: var(--header-h);
 }

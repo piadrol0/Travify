@@ -1,6 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bookingSchema, destinationSchema, loginSchema, settingsSchema, signupSchema, testimonialSchema, todayUtc } from "../../src/lib/validation.js";
+import {
+  bookingSchema,
+  destinationSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+  settingsSchema,
+  signupSchema,
+  staySchema,
+  testimonialSchema,
+  todayUtc,
+} from "../../src/lib/validation.js";
 
 const future = (days) => {
   const d = new Date();
@@ -71,4 +82,43 @@ test("testimonial ratings use half-star steps", () => {
   assert.equal(testimonialSchema.safeParse({ ...base, rating: "4.5" }).success, true);
   assert.equal(testimonialSchema.safeParse({ ...base, rating: "4.3" }).success, false);
   assert.equal(testimonialSchema.safeParse({ ...base, rating: "6" }).success, false);
+});
+
+test("empty and malformed emails get distinct messages", () => {
+  const empty = forgotPasswordSchema.safeParse({ email: "  " });
+  assert.equal(empty.error.issues[0].message, "Email is required.");
+  const bad = forgotPasswordSchema.safeParse({ email: "not-an-email" });
+  assert.equal(bad.error.issues[0].message, "Enter a valid email address.");
+  assert.equal(forgotPasswordSchema.parse({ email: " Ana@Example.COM " }).email, "ana@example.com");
+});
+
+test("reset passwords follow the sign-up rules and must match", () => {
+  assert.equal(resetPasswordSchema.safeParse({ password: "Recovered2026", confirmPassword: "Recovered2026" }).success, true);
+  const short = resetPasswordSchema.safeParse({ password: "short1", confirmPassword: "short1" });
+  assert.match(short.error.issues[0].message, /at least 10 characters/);
+  const mismatch = resetPasswordSchema.safeParse({ password: "Recovered2026", confirmPassword: "Recovered2027" });
+  assert.equal(mismatch.error.issues[0].message, "Passwords do not match.");
+  assert.deepEqual(mismatch.error.issues[0].path, ["confirmPassword"]);
+});
+
+test("one-per-line fields become trimmed lists with limits", () => {
+  const stay = {
+    code: "012",
+    name: "Harbour Loft",
+    location: "Bergen, Norway",
+    description: "A bright loft above the old harbour.",
+    amenities: "  Harbour view \r\n\r\nFast Wi-Fi\n",
+    maxGuests: "4",
+    image: "/images/stays/hotel-senggigi.jpg",
+  };
+  const parsed = staySchema.parse(stay);
+  assert.deepEqual(parsed.amenities, ["Harbour view", "Fast Wi-Fi"]);
+  assert.equal(parsed.maxGuests, 4);
+  assert.deepEqual(staySchema.parse({ ...stay, amenities: "" }).amenities, []);
+
+  const tooMany = staySchema.safeParse({ ...stay, amenities: Array.from({ length: 17 }, (_, i) => `Item ${i}`).join("\n") });
+  assert.equal(tooMany.success, false);
+  const tooLong = staySchema.safeParse({ ...stay, amenities: "x".repeat(61) });
+  assert.equal(tooLong.success, false);
+  assert.equal(staySchema.safeParse({ ...stay, maxGuests: "0" }).success, false);
 });

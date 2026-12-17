@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import AuthCard from "@/components/auth/AuthCard";
+import AuthShell from "@/components/auth/AuthShell";
 import SignupForm from "@/components/auth/SignupForm";
 import { getCurrentUser } from "@/lib/session";
 import { safeNextPath } from "@/lib/safe-redirect";
@@ -14,15 +14,17 @@ export default async function SignupPage({ searchParams }) {
 
   const loginHref = nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login";
   return (
-    <AuthCard
+    <AuthShell
       title="Create your account"
+      subtitle="Track every booking request and get status updates in one place."
+      image="/images/destinations/geirangerfjord.jpg"
       footer={
         <>
-          Already have an account? Sign in <Link href={loginHref}>here</Link>
+          Already have an account? <Link href={loginHref}>Sign in</Link>
         </>
       }
     >
       <SignupForm next={nextPath} />
-    </AuthCard>
+    </AuthShell>
   );
 }

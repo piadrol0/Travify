@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FaSearch } from "react-icons/fa";
 import PageHero from "@/components/site/PageHero";
 import PostCard from "@/components/blog/PostCard";
 import Pagination from "@/components/site/Pagination";
@@ -23,56 +24,80 @@ export default async function BlogPage({ searchParams }) {
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const result = await listPosts({ category, page, perPage: 9, q });
   const categorySlug = category ? POST_CATEGORIES.find((c) => c.value === category).slug : "";
+  const showFeature = page === 1 && !q && result.items.length > 1;
+  const [lead, ...rest] = showFeature ? result.items : [null, ...result.items];
 
   return (
     <>
       <PageHero
-        title="Although A Picture Is Worth A Thousand Words"
-        subtitle="Guides, culture notes and stories from the road."
-        crumbs={[{ href: "/", label: "Home" }, { label: "Blog" }]}
+        title="Travel stories"
+        subtitle="Guides, culture notes and stories from the road, written by our travel team."
+        crumbs={[{ href: "/", label: "Home" }, { label: "Stories" }]}
       />
-      <div className={styles.wrap}>
+      <div className={`tv-container ${styles.wrap}`}>
         <div className={styles.toolbar}>
-          <nav aria-label="Categories" className={styles.tabs}>
-            <Link href="/blog" className={styles.tab} aria-current={!category ? "page" : undefined}>
-              All
-            </Link>
-            {POST_CATEGORIES.map((c) => (
-              <Link
-                key={c.value}
-                href={`/blog?category=${c.slug}`}
-                className={styles.tab}
-                aria-current={category === c.value ? "page" : undefined}
-              >
-                {c.label}
-              </Link>
-            ))}
+          <nav aria-label="Categories">
+            <ul className={styles.tabs}>
+              <li>
+                <Link href="/blog" className={styles.tab} aria-current={!category ? "page" : undefined}>
+                  All stories
+                </Link>
+              </li>
+              {POST_CATEGORIES.map((c) => (
+                <li key={c.value}>
+                  <Link href={`/blog?category=${c.slug}`} className={styles.tab} aria-current={category === c.value ? "page" : undefined}>
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
           <form action="/blog" className={styles.search} role="search">
             {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
+            <FaSearch aria-hidden="true" className={styles.searchIcon} />
             <label htmlFor="blog-q" className="sr-only">
               Search stories
             </label>
             <input id="blog-q" type="search" name="q" defaultValue={q} placeholder="Search stories" maxLength={80} />
-            <button type="submit" className="tv-btn tv-btn-dark">
+            <button type="submit" className="tv-btn tv-btn-dark tv-btn-sm">
               Search
             </button>
           </form>
         </div>
+
         <p className={styles.count} role="status">
           {result.total} {result.total === 1 ? "story" : "stories"}
           {q ? ` for “${q}”` : ""}
+          {q && (
+            <>
+              {" "}
+              <Link href={categorySlug ? `/blog?category=${categorySlug}` : "/blog"} className={styles.clear}>
+                Clear search
+              </Link>
+            </>
+          )}
         </p>
+
         {result.items.length > 0 ? (
-          <div className={styles.grid}>
-            {result.items.map((post) => (
-              <PostCard key={post.id} post={post} headingLevel={2} />
-            ))}
-          </div>
+          <>
+            {lead && (
+              <div className={styles.lead}>
+                <PostCard post={lead} headingLevel={2} layout="feature" imageSizes="(max-width: 860px) 92vw, 680px" />
+              </div>
+            )}
+            {rest.length > 0 && (
+              <div className={styles.grid}>
+                {rest.map((post) => (
+                  <PostCard key={post.id} post={post} headingLevel={2} />
+                ))}
+              </div>
+            )}
+          </>
         ) : (
           <div className={styles.empty}>
-            <p>No stories found{q ? ` for “${q}”` : " in this category yet"}.</p>
-            <Link href="/blog" className="tv-btn tv-btn-dark">
+            <h2>No stories found</h2>
+            <p>{q ? `Nothing matches “${q}”. Try a destination name or a broader word.` : "There are no stories in this category yet."}</p>
+            <Link href="/blog" className="tv-btn tv-btn-primary">
               See all stories
             </Link>
           </div>

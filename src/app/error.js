@@ -10,20 +10,24 @@ export default function Error({ error, reset }) {
   }, [error]);
 
   return (
-    <StatusPage
-      title="Something went wrong"
-      message={
-        error?.digest
-          ? `An unexpected error occurred. Please try again. (Reference: ${error.digest})`
-          : "An unexpected error occurred. Please try again."
-      }
-    >
-      <button type="button" className="tv-btn tv-btn-outline-light" onClick={() => reset()}>
-        Try again
-      </button>
-      <Link href="/" className="tv-btn tv-btn-outline-light">
-        Back to home
-      </Link>
-    </StatusPage>
+    <main id="main">
+      <StatusPage
+        code="500"
+        title="This page couldn't load"
+        message="Something went wrong on our side while loading this page. Try again — if it keeps happening, contact us and quote the reference below."
+        ticketTitle="Flight delayed"
+        fields={[{ label: "Reference", value: error?.digest || "Not available" }]}
+        actions={
+          <>
+            <button type="button" className="tv-btn tv-btn-primary" onClick={() => reset()}>
+              Try again
+            </button>
+            <Link href="/" className="tv-btn tv-btn-secondary">
+              Back to home
+            </Link>
+          </>
+        }
+      />
+    </main>
   );
 }

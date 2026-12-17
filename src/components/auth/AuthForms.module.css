@@ -1,0 +1,62 @@
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.labelLink {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--tv-primary-hover);
+  text-decoration: none;
+}
+
+.labelLink:hover {
+  text-decoration: underline;
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap input {
+  padding-right: 52px;
+}
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tv-muted);
+  font-size: 20px;
+  transform: translateY(-50%);
+}
+
+.toggle:hover {
+  color: var(--tv-deep);
+}
+
+.submit {
+  margin-top: 6px;
+}
+
+.success {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border-radius: var(--r-lg);
+  background: var(--tv-success-soft);
+  color: #11573a;
+}
+
+.success p {
+  margin: 0;
+}

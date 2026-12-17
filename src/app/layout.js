@@ -12,7 +12,20 @@ const poppins = localFont({
   ],
   variable: "--font-poppins",
   display: "swap",
+  fallback: ["Segoe UI", "system-ui", "sans-serif"],
+});
+
+// Editorial serif, used only for long-form reading (stories, quotes).
+const newsreader = localFont({
+  src: [
+    { path: "../assets/fonts/newsreader-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/newsreader-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/newsreader-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-newsreader",
+  display: "swap",
   preload: false,
+  fallback: ["Georgia", "serif"],
 });
 
 export const metadata = {
@@ -37,12 +50,12 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#143d81",
+  themeColor: "#10213d",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={`${poppins.variable} ${newsreader.variable}`}>
       <body>{children}</body>
     </html>
   );

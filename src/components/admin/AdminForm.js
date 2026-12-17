@@ -25,12 +25,13 @@ function ImageInput({ field, current, error }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="Selected image preview" />
           ) : (
-            <span style={{ display: "grid", placeItems: "center", height: "100%", fontSize: "0.8rem", color: "#6b7280" }}>No image</span>
+            <span>No image yet</span>
           )}
         </div>
         <div style={{ display: "grid", gap: 6 }}>
           <input
             id={id}
+            className={styles.fileInput}
             type="file"
             name={`${field.name}File`}
             accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
@@ -69,6 +70,7 @@ export default function AdminForm({ action, fields, initial = {}, submitLabel = 
   const valueOf = (f) => {
     if (f.name in values) return values[f.name];
     const v = initial[f.name];
+    if (Array.isArray(v)) return v.join("\n");
     return v == null ? "" : String(v);
   };
 
@@ -80,7 +82,15 @@ export default function AdminForm({ action, fields, initial = {}, submitLabel = 
         </div>
       )}
       <div className={styles.formGrid}>
-        {fields.map((f) => {
+        {fields.map((f, i) => {
+          if (f.type === "section") {
+            return (
+              <div key={`section-${i}`} className={`${styles.formSection} ${styles.span2}`}>
+                <h2>{f.title}</h2>
+                {f.description && <p>{f.description}</p>}
+              </div>
+            );
+          }
           if (f.type === "image") {
             return <ImageInput key={f.name} field={f} current={initial[f.name] || ""} error={errors[f.name]} />;
           }

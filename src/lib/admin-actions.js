@@ -41,7 +41,7 @@ export async function cleanupReplacedImage(previous, current) {
 
 /**
  * Produce a unique slug for a model, based on the requested slug or the title.
- * @param {"destination"|"post"} model
+ * @param {"destination"|"post"|"stay"} model
  */
 export async function uniqueSlug(model, requested, title, excludeId = null) {
   const base = slugify(requested || title) || "item";

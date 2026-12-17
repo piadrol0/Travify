@@ -37,12 +37,22 @@ const optionalInt = (min, max, label) =>
       .optional()
   );
 
+/** Textarea with one entry per line → trimmed, non-empty string array. */
+const lines = (maxItems, maxLen, label) =>
+  z.preprocess(
+    (v) => (typeof v === "string" ? v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : []),
+    z
+      .array(z.string().max(maxLen, `Each ${label} line must be at most ${maxLen} characters.`))
+      .max(maxItems, `Add at most ${maxItems} ${label} lines.`)
+  );
+
 const checkbox = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());
 
 export const emailField = z
   .string({ error: "Email is required." })
   .trim()
   .toLowerCase()
+  .min(1, "Email is required.")
   .max(254, "Email is too long.")
   .pipe(z.email("Enter a valid email address."));
 
@@ -198,6 +208,7 @@ export const destinationSchema = z.object({
   landscape: z.enum(LANDSCAPE_VALUES, { error: "Choose a landscape type." }),
   summary: text(10, 300, "Summary"),
   description: text(20, 10000, "Description"),
+  highlights: lines(12, 140, "highlight"),
   priceFrom: optionalInt(0, 1000000, "Price"),
   durationDays: optionalInt(1, 365, "Duration"),
   imageAlt: optionalText(150, "Image description"),
@@ -213,9 +224,13 @@ export const staySchema = z.object({
     .min(1, "Code is required.")
     .max(10, "Code must be at most 10 characters.")
     .regex(/^[A-Za-z0-9-]+$/, "Use letters, numbers and hyphens only."),
+  slug: slugField,
   name: text(2, 100, "Name"),
   location: text(2, 100, "Location"),
-  description: text(10, 500, "Description"),
+  description: text(10, 300, "Summary"),
+  details: optionalText(5000, "Description"),
+  amenities: lines(16, 60, "amenity"),
+  maxGuests: optionalInt(1, 50, "Maximum guests"),
   pricePerNight: optionalInt(0, 100000, "Price per night"),
   imageAlt: optionalText(150, "Image description"),
   published: checkbox,
@@ -277,3 +292,12 @@ export const userUpdateSchema = z.object({
 });
 
 export const profileSchema = z.object({ name: text(2, 80, "Name") });
+
+export const forgotPasswordSchema = z.object({ email: emailField });
+
+export const resetPasswordSchema = z
+  .object({
+    password: passwordField,
+    confirmPassword: z.string({ error: "Please confirm your password." }),
+  })
+  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match." });

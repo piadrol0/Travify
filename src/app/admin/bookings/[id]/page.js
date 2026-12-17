@@ -39,7 +39,7 @@ export default async function BookingDetailPage({ params, searchParams }) {
     <>
       <PageHeader
         title={`Booking ${booking.reference}`}
-        subtitle={`${booking.itemTitle} · received ${formatDateTime(booking.createdAt)}`}
+        subtitle={`${booking.itemTitle}, received ${formatDateTime(booking.createdAt)}`}
         crumbs={[{ href: "/admin", label: "Dashboard" }, { href: "/admin/bookings", label: "Bookings" }, { label: booking.reference }]}
         actions={
           <>
@@ -159,7 +159,7 @@ export default async function BookingDetailPage({ params, searchParams }) {
                     <span className={styles.activityText}>
                       <span>{h.summary}</span>
                       <small>
-                        {h.actor?.name || "Website visitor"} · {relativeTime(h.createdAt)}
+                        {h.actor?.name || "Website visitor"}, {relativeTime(h.createdAt)}
                       </small>
                     </span>
                   </li>

@@ -23,6 +23,7 @@ function toData(d) {
     landscape: d.landscape,
     summary: d.summary,
     description: d.description,
+    highlights: d.highlights,
     priceFrom: d.priceFrom ?? null,
     durationDays: d.durationDays ?? null,
     imageAlt: d.imageAlt ?? null,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PiBellSimpleFill } from "react-icons/pi";
+import { PiBellSimple } from "react-icons/pi";
 import { useSession } from "./SessionProvider";
 import { markAllNotificationsRead } from "@/app/actions/notifications";
 import { relativeTime } from "@/lib/format";
@@ -50,7 +50,7 @@ export default function NotificationsMenu({ buttonClassName = "" }) {
         aria-haspopup="dialog"
         onClick={toggle}
       >
-        <PiBellSimpleFill aria-hidden="true" />
+        <PiBellSimple aria-hidden="true" />
         {unread > 0 && (
           <span className={styles.badge} aria-hidden="true">
             {unread > 9 ? "9+" : unread}
@@ -76,7 +76,7 @@ export default function NotificationsMenu({ buttonClassName = "" }) {
           {status === "ready" && !user && (
             <div className={styles.popoverEmpty}>
               <p>Sign in to get updates about your bookings.</p>
-              <Link href="/login" className="tv-btn tv-btn-primary" onClick={() => setOpen(false)}>
+              <Link href="/login" className="tv-btn tv-btn-primary tv-btn-sm" onClick={() => setOpen(false)}>
                 Sign in
               </Link>
             </div>

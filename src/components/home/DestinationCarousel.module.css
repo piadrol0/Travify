@@ -1,22 +1,29 @@
-.swiper {
-  width: 85%;
-  padding: 6px 4px 48px !important;
+.section {
+  overflow: hidden;
+  padding-top: clamp(56px, 7vw, 96px);
 }
 
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swiper {
+  overflow: visible !important;
+}
+
+/* The section clips overflowing slides at the viewport edge, not at the container. */
 .slide {
   height: auto !important;
-  min-height: 470px;
 }
 
-
 .empty {
-  width: 85%;
-  margin: 0 auto;
   color: var(--tv-muted);
 }
 
-@media (max-width: 640px) {
-  .swiper {
-    width: calc(100% - 32px);
+@media (max-width: 600px) {
+  .controls button {
+    display: none;
   }
 }

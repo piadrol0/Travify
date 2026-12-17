@@ -63,6 +63,8 @@ model User {
   bookings      Booking[]
   notifications Notification[]
   auditLogs     AuditLog[]
+  resetRequests PasswordResetRequest[]
+  resetTokens   PasswordResetToken[]
 
   @@index([role])
   @@index([createdAt])
@@ -83,6 +85,33 @@ model Session {
   @@index([expiresAt])
 }
 
+/// A traveller asked for help resetting their password (from /forgot-password).
+/// Staff resolve it by issuing a reset link from the admin panel.
+model PasswordResetRequest {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([userId, resolvedAt])
+  @@index([resolvedAt])
+}
+
+/// One-time password reset link. Only a SHA-256 hash of the token is stored.
+model PasswordResetToken {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}
+
 // ---------------------------------------------------------------
 // Content
 // ---------------------------------------------------------------
@@ -96,6 +125,8 @@ model Destination {
   landscape    Landscape
   summary      String
   description  String
+  /// Short bullet points shown on the destination page ("What's included").
+  highlights   String[]  @default([])
   image        String
   imageAlt     String?
   /// Starting price per person, in whole US dollars.
@@ -118,9 +149,15 @@ model Stay {
   id            String   @id @default(cuid())
   /// Short catalogue code shown on the card, e.g. "005".
   code          String   @unique
+  slug          String   @unique
   name          String
   location      String
+  /// One-line summary used on cards.
   description   String
+  /// Longer description for the stay page (paragraphs separated by blank lines).
+  details       String   @default("")
+  amenities     String[] @default([])
+  maxGuests     Int?
   image         String
   imageAlt      String?
   /// Price per night, in whole US dollars.

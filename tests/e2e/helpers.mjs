@@ -14,19 +14,30 @@ export function isoDate(daysFromNow) {
 
 export async function login(page, email, password, next) {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
-  await page.getByPlaceholder("Email").fill(email);
-  await page.getByPlaceholder("Password").fill(password);
-  await page.getByRole("button", { name: "Sign In" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
-export async function signup(page, { name, email, password }) {
+export async function fillSignup(page, { name, email, password, confirm = password }) {
   await page.goto("/signup");
-  await page.getByPlaceholder("Full name").fill(name);
-  await page.getByPlaceholder("Email").fill(email);
-  await page.getByPlaceholder("Password (10+ characters)").fill(password);
-  await page.getByPlaceholder("Confirm password").fill(password);
-  await page.getByRole("button", { name: "Create Account" }).click();
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(confirm);
+  await page.getByRole("button", { name: "Create account" }).click();
+}
+
+export async function signup(page, details) {
+  await fillSignup(page, details);
   await expect(page).toHaveURL(/\/account$/);
+}
+
+/** Reference number shown on the booking confirmation ticket. */
+export async function readReference(page) {
+  const ref = page.getByRole("dialog", { name: "Booking request sent" }).getByText(/^TRV-[A-Z0-9]{6}$/);
+  await expect(ref).toBeVisible();
+  return (await ref.textContent()).trim();
 }
 
 /** Collects console errors and uncaught exceptions for a page. */

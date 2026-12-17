@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,25 +19,40 @@ import {
   MdOpenInNew,
   MdLogout,
 } from "react-icons/md";
-import logo from "@/assets/logo.svg";
+import Logo from "@/components/site/Logo";
 import { logoutAction } from "@/app/actions/auth";
 import { ROLE_LABELS } from "@/lib/constants";
 import styles from "./Admin.module.css";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", Icon: MdDashboard, exact: true },
-  { href: "/admin/bookings", label: "Bookings", Icon: MdEventNote, badgeKey: "pending" },
-  { href: "/admin/destinations", label: "Destinations", Icon: MdPlace },
-  { href: "/admin/stays", label: "Stays", Icon: MdHotel },
-  { href: "/admin/posts", label: "Blog posts", Icon: MdArticle },
-  { href: "/admin/testimonials", label: "Testimonials", Icon: MdFormatQuote },
-  { href: "/admin/subscribers", label: "Subscribers", Icon: MdMarkEmailRead },
-  { href: "/admin/users", label: "Users", Icon: MdPeople, adminOnly: true },
-  { href: "/admin/settings", label: "Site settings", Icon: MdSettings, adminOnly: true },
-  { href: "/admin/activity", label: "Activity log", Icon: MdHistory },
+const NAV_GROUPS = [
+  {
+    label: "Overview",
+    items: [
+      { href: "/admin", label: "Dashboard", Icon: MdDashboard, exact: true },
+      { href: "/admin/bookings", label: "Bookings", Icon: MdEventNote, badgeKey: "pending" },
+      { href: "/admin/activity", label: "Activity log", Icon: MdHistory },
+    ],
+  },
+  {
+    label: "Content",
+    items: [
+      { href: "/admin/destinations", label: "Destinations", Icon: MdPlace },
+      { href: "/admin/stays", label: "Stays", Icon: MdHotel },
+      { href: "/admin/posts", label: "Stories", Icon: MdArticle },
+      { href: "/admin/testimonials", label: "Testimonials", Icon: MdFormatQuote },
+    ],
+  },
+  {
+    label: "Audience & settings",
+    items: [
+      { href: "/admin/subscribers", label: "Subscribers", Icon: MdMarkEmailRead },
+      { href: "/admin/users", label: "Users", Icon: MdPeople, adminOnly: true, badgeKey: "resets" },
+      { href: "/admin/settings", label: "Site settings", Icon: MdSettings, adminOnly: true },
+    ],
+  },
 ];
 
-export default function AdminShell({ user, pendingCount = 0, children }) {
+export default function AdminShell({ user, pendingCount = 0, resetCount = 0, children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -47,7 +61,8 @@ export default function AdminShell({ user, pendingCount = 0, children }) {
     setOpen(false);
   }, [pathname]);
 
-  const items = NAV.filter((n) => !n.adminOnly || user.role === "ADMIN");
+  const badges = { pending: pendingCount, resets: resetCount };
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !n.adminOnly || user.role === "ADMIN") }));
   const isActive = (n) => (n.exact ? pathname === n.href : pathname === n.href || pathname.startsWith(`${n.href}/`));
 
   return (
@@ -60,7 +75,7 @@ export default function AdminShell({ user, pendingCount = 0, children }) {
           <MdMenu aria-hidden="true" />
         </button>
         <Link href="/admin" className={styles.mobileLogo} aria-label="Travify admin home">
-          <Image src={logo} alt="Travify" unoptimized />
+          <Logo />
         </Link>
         <span className={styles.mobileTag}>Admin</span>
       </header>
@@ -70,28 +85,33 @@ export default function AdminShell({ user, pendingCount = 0, children }) {
       <aside className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`} aria-label="Admin navigation">
         <div className={styles.sideTop}>
           <Link href="/admin" className={styles.logo} aria-label="Travify admin home">
-            <Image src={logo} alt="Travify" unoptimized />
+            <Logo />
           </Link>
           <button type="button" className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close navigation">
             <MdClose aria-hidden="true" />
           </button>
         </div>
-        <nav>
-          <ul className={styles.nav}>
-            {items.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className={styles.navLink} aria-current={isActive(n) ? "page" : undefined}>
-                  <n.Icon aria-hidden="true" />
-                  <span>{n.label}</span>
-                  {n.badgeKey === "pending" && pendingCount > 0 && (
-                    <span className={styles.navBadge} aria-label={`${pendingCount} pending`}>
-                      {pendingCount}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Admin sections">
+          {groups.map((g) => (
+            <div key={g.label} className={styles.navGroup}>
+              <p className={styles.navLabel}>{g.label}</p>
+              <ul className={styles.nav}>
+                {g.items.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} className={styles.navLink} aria-current={isActive(n) ? "page" : undefined}>
+                      <n.Icon aria-hidden="true" />
+                      <span>{n.label}</span>
+                      {n.badgeKey && badges[n.badgeKey] > 0 && (
+                        <span className={styles.navBadge} aria-label={`${badges[n.badgeKey]} ${n.badgeKey === "pending" ? "pending" : "open requests"}`}>
+                          {badges[n.badgeKey]}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
         <div className={styles.sideBottom}>
           <Link href="/" className={styles.navLink} target="_blank" rel="noopener">

@@ -11,7 +11,7 @@ export default function SortSelect({ value }) {
   const [pending, startTransition] = useTransition();
   return (
     <label className={styles.sort}>
-      <span>Sort by</span>
+      <span>Sort</span>
       <select
         value={value}
         disabled={pending}

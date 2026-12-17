@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MdAdd, MdEdit, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
-import SortHeader from "@/components/admin/SortHeader";
+import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
 import DeleteButton from "@/components/admin/DeleteButton";
 import Pagination from "@/components/site/Pagination";
@@ -66,13 +66,12 @@ export default async function AdminDestinationsPage({ searchParams }) {
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filterParams = { q, landscape: landscape?.toLowerCase(), published: sp.published };
-  const headerProps = { basePath: "/admin/destinations", params: filterParams, sort, dir };
 
   return (
     <>
       <PageHeader
         title="Destinations"
-        subtitle="Trips shown in “Recommended Destination” and on the destinations page."
+        subtitle="Trips shown in “Recommended destinations” and on the destinations page."
         crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Destinations" }]}
         actions={
           <Link href="/admin/destinations/new" className="tv-btn tv-btn-primary">
@@ -95,76 +94,72 @@ export default async function AdminDestinationsPage({ searchParams }) {
       <p className={styles.resultCount} role="status">
         {total} destination{total === 1 ? "" : "s"}
       </p>
-      <div className={styles.tableWrap}>
-        {rows.length === 0 ? (
-          <p className={styles.emptyState}>No destinations found.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <SortHeader label="Destination" column="title" {...headerProps} />
-                <th scope="col">Landscape</th>
-                <SortHeader label="Price from" column="price" className={styles.num} {...headerProps} />
-                <SortHeader label="Bookings" column="bookings" className={styles.num} {...headerProps} />
-                <th scope="col">Status</th>
-                <SortHeader label="Order" column="order" className={styles.num} {...headerProps} />
-                <SortHeader label="Updated" column="updated" {...headerProps} />
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((d) => (
-                <tr key={d.id}>
-                  <td>
-                    <div className={styles.withThumb}>
-                      <span className={styles.thumb}>
-                        <Image src={d.image} alt="" fill sizes="56px" />
-                      </span>
-                      <span className={styles.cellMain}>
-                        <Link href={`/admin/destinations/${d.id}`}>{d.title}</Link>
-                        <span className={styles.cellSub}>
-                          {d.location}, {d.country}
-                        </span>
-                      </span>
-                    </div>
-                  </td>
-                  <td>{LANDSCAPE_LABELS[d.landscape]}</td>
-                  <td className={styles.num}>{d.priceFrom != null ? formatPrice(d.priceFrom) : "—"}</td>
-                  <td className={styles.num}>{d._count.bookings}</td>
-                  <td>
-                    <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
-                      <StatusBadge status={d.published ? "published" : "draft"} label={d.published ? "Published" : "Hidden"} />
-                      {d.featured && <StatusBadge status="confirmed" label="Featured" />}
-                    </span>
-                  </td>
-                  <td className={styles.num}>{d.sortOrder}</td>
-                  <td>{formatDate(d.updatedAt)}</td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      {d.published && (
-                        <Link href={`/destinations/${d.slug}`} target="_blank" rel="noopener" className={styles.iconAction} aria-label={`View ${d.title} on the website`}>
-                          <MdOpenInNew aria-hidden="true" />
-                        </Link>
-                      )}
-                      <Link href={`/admin/destinations/${d.id}`} className={styles.iconAction} aria-label={`Edit ${d.title}`}>
-                        <MdEdit aria-hidden="true" />
-                      </Link>
-                      <DeleteButton
-                        action={deleteDestination}
-                        id={d.id}
-                        label={`“${d.title}”`}
-                        message={`This removes the destination from the website. ${d._count.bookings} existing booking(s) keep their details.`}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        caption="Destinations"
+        rows={rows}
+        sort={{ basePath: "/admin/destinations", params: filterParams, sort, dir }}
+        empty="No destinations match these filters."
+        columns={[
+          {
+            key: "title",
+            label: "Destination",
+            sortKey: "title",
+            primary: true,
+            render: (d) => (
+              <div className={styles.withThumb}>
+                <span className={styles.thumb}>
+                  <Image src={d.image} alt="" fill sizes="56px" />
+                </span>
+                <span className={styles.cellMain}>
+                  <Link href={`/admin/destinations/${d.id}`}>{d.title}</Link>
+                  <span className={styles.cellSub}>
+                    {d.location}, {d.country}
+                  </span>
+                </span>
+              </div>
+            ),
+          },
+          { key: "landscape", label: "Landscape", render: (d) => LANDSCAPE_LABELS[d.landscape] },
+          { key: "price", label: "Price from", sortKey: "price", align: "end", render: (d) => (d.priceFrom != null ? formatPrice(d.priceFrom) : "—") },
+          { key: "bookings", label: "Bookings", sortKey: "bookings", align: "end", render: (d) => d._count.bookings },
+          {
+            key: "status",
+            label: "Status",
+            render: (d) => (
+              <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+                <StatusBadge status={d.published ? "published" : "draft"} label={d.published ? "Published" : "Hidden"} />
+                {d.featured && <StatusBadge status="confirmed" label="Featured" />}
+              </span>
+            ),
+          },
+          { key: "order", label: "Order", sortKey: "order", align: "end", render: (d) => d.sortOrder },
+          { key: "updated", label: "Updated", sortKey: "updated", render: (d) => formatDate(d.updatedAt) },
+          {
+            key: "actions",
+            label: "Actions",
+            hideLabel: true,
+            actions: true,
+            render: (d) => (
+              <div className={styles.rowActions}>
+                {d.published && (
+                  <Link href={`/destinations/${d.slug}`} target="_blank" rel="noopener" className={styles.iconAction} aria-label={`View ${d.title} on the website`}>
+                    <MdOpenInNew aria-hidden="true" />
+                  </Link>
+                )}
+                <Link href={`/admin/destinations/${d.id}`} className={styles.iconAction} aria-label={`Edit ${d.title}`}>
+                  <MdEdit aria-hidden="true" />
+                </Link>
+                <DeleteButton
+                  action={deleteDestination}
+                  id={d.id}
+                  label={`“${d.title}”`}
+                  message={`This removes the destination from the website. ${d._count.bookings} existing booking(s) keep their details.`}
+                />
+              </div>
+            ),
+          },
+        ]}
+      />
       <Pagination page={page} pages={pages} basePath="/admin/destinations" params={{ ...filterParams, sort, dir }} />
     </>
   );

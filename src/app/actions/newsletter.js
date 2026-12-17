@@ -7,7 +7,7 @@ import { ipLimit, rateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
 import { logActivity } from "@/lib/audit";
 
-const SUCCESS = "Thanks! You're on the list — we'll be in touch with trips and travel info.";
+const SUCCESS = "You're subscribed. Look out for trip ideas from our travel team.";
 
 export async function subscribeAction(_prevState, formData) {
   const parsed = parseForm(subscribeSchema, formData);

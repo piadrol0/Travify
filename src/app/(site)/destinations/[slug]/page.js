@@ -1,16 +1,15 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { BsCalendar2Date } from "react-icons/bs";
-import { IoLocationSharp, IoTimeOutline } from "react-icons/io5";
-import { LuAtom } from "react-icons/lu";
+import { IoCheckmarkCircle, IoLocationOutline, IoTimeOutline } from "react-icons/io5";
+import { LuMountainSnow } from "react-icons/lu";
 import PageHero from "@/components/site/PageHero";
-import BookButton from "@/components/booking/BookButton";
+import BookingAside from "@/components/booking/BookingAside";
 import DestinationCard from "@/components/destinations/DestinationCard";
+import styles from "@/components/destinations/Detail.module.css";
 import { getDestinationBySlug, getRelatedDestinations } from "@/lib/data/public";
 import { LANDSCAPE_LABELS } from "@/lib/constants";
-import { formatPrice, toParagraphs } from "@/lib/format";
+import { toParagraphs } from "@/lib/format";
 import { getSiteUrl } from "@/lib/site";
-import styles from "./destination.module.css";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -30,7 +29,8 @@ export default async function DestinationPage({ params, searchParams }) {
   if (!d) notFound();
   const related = await getRelatedDestinations(d);
   const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;
-  const bookItem = { kind: "destination", id: d.id, title: d.title, unitPrice: d.priceFrom, defaultDate: date };
+  const bookItem = { kind: "destination", id: d.id, title: d.title, unitPrice: d.priceFrom, image: d.image, defaultDate: date };
+  const days = d.durationDays ? `${d.durationDays} ${d.durationDays === 1 ? "day" : "days"}` : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -45,80 +45,87 @@ export default async function DestinationPage({ params, searchParams }) {
   };
 
   return (
-    <>
+    <div className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero
+        size="lg"
         title={d.title}
-        subtitle={`${d.location}, ${d.country}`}
         image={d.image}
         imageAlt={d.imageAlt || ""}
         crumbs={[{ href: "/", label: "Home" }, { href: "/destinations", label: "Destinations" }, { label: d.title }]}
-      />
-      <div className={styles.layout}>
-        <article className={styles.main}>
+      >
+        <ul className={styles.heroFacts}>
+          <li>
+            <IoLocationOutline aria-hidden="true" /> {d.location}, {d.country}
+          </li>
+          <li>
+            <LuMountainSnow aria-hidden="true" /> {LANDSCAPE_LABELS[d.landscape]}
+          </li>
+          {days && (
+            <li>
+              <IoTimeOutline aria-hidden="true" /> {days}
+            </li>
+          )}
+        </ul>
+      </PageHero>
+
+      <div className={`tv-container ${styles.layout}`}>
+        <article>
           <p className={styles.lead}>{d.summary}</p>
-          <ul className={styles.facts}>
-            <li>
-              <IoLocationSharp aria-hidden="true" />
-              <span>
-                <small>Location</small>
-                {d.location}, {d.country}
-              </span>
-            </li>
-            <li>
-              <LuAtom aria-hidden="true" />
-              <span>
-                <small>Landscape</small>
-                {LANDSCAPE_LABELS[d.landscape]}
-              </span>
-            </li>
-            {d.durationDays && (
-              <li>
-                <IoTimeOutline aria-hidden="true" />
-                <span>
-                  <small>Duration</small>
-                  {d.durationDays} day{d.durationDays > 1 ? "s" : ""}
-                </span>
-              </li>
-            )}
-          </ul>
-          <div className={styles.body}>
-            {toParagraphs(d.description).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+
+          {d.highlights?.length > 0 && (
+            <section className={styles.block} aria-labelledby="included-title">
+              <h2 id="included-title" className={styles.blockTitle}>
+                What&apos;s included
+              </h2>
+              <ul className={styles.included}>
+                {d.highlights.map((h) => (
+                  <li key={h}>
+                    <IoCheckmarkCircle aria-hidden="true" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className={styles.block} aria-labelledby="about-trip">
+            <h2 id="about-trip" className={styles.blockTitle}>
+              About this trip
+            </h2>
+            <div className={styles.prose}>
+              {toParagraphs(d.description).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </section>
         </article>
 
-        <aside className={styles.aside} aria-label="Booking">
-          <div className={styles.bookCard}>
-            {d.priceFrom != null ? (
-              <p className={styles.price}>
-                <small>From</small>
-                <strong>{formatPrice(d.priceFrom)}</strong>
-                <span>per person</span>
-              </p>
-            ) : (
-              <p className={styles.price}>
-                <strong>Price on request</strong>
-              </p>
-            )}
-            <p className={styles.note}>
-              <BsCalendar2Date aria-hidden="true" /> Choose your date — we confirm availability within 24 hours.
-            </p>
-            <BookButton item={bookItem} className={`tv-btn tv-btn-primary ${styles.bookBtn}`}>
-              Book Now
-            </BookButton>
-            <Link href="/#contact" className={`tv-btn tv-btn-outline ${styles.bookBtn}`}>
-              Ask a question
-            </Link>
-          </div>
-        </aside>
+        <BookingAside
+          title={d.title}
+          price={d.priceFrom}
+          unit="per person"
+          item={bookItem}
+          facts={[
+            { label: "Destination", value: `${d.location}, ${d.country}` },
+            ...(days ? [{ label: "Duration", value: days }] : []),
+            { label: "Landscape", value: LANDSCAPE_LABELS[d.landscape] },
+            { label: "Group size", value: "1 – 20 guests" },
+          ]}
+        />
       </div>
 
       {related.length > 0 && (
-        <section className={styles.related} aria-labelledby="related-title">
-          <h2 id="related-title">You may also like</h2>
-          <ul>
+        <section className={`tv-container ${styles.related}`} aria-labelledby="related-title">
+          <div className="tv-section-head">
+            <h2 id="related-title" className="tv-section-title">
+              You may also like
+            </h2>
+            <Link href="/destinations" className="tv-btn tv-btn-secondary tv-btn-sm">
+              All destinations
+            </Link>
+          </div>
+          <ul className={styles.relatedGrid}>
             {related.map((r) => (
               <li key={r.id}>
                 <DestinationCard destination={r} />
@@ -127,6 +134,6 @@ export default async function DestinationPage({ params, searchParams }) {
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }

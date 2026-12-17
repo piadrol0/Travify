@@ -1,0 +1,136 @@
+/* Shared layout for destination and stay pages */
+
+.page {
+  display: block;
+}
+
+@media (max-width: 1023.98px) {
+  /* Room for the fixed mobile booking bar */
+  :global(body):has(.page) {
+    padding-bottom: 76px;
+  }
+}
+
+.heroFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heroFacts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--fs-sm);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.lead {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--tv-deep);
+}
+
+.block {
+  margin-top: clamp(36px, 4vw, 52px);
+}
+
+.blockTitle {
+  margin-bottom: 18px;
+  font-size: 1.35rem;
+}
+
+.included {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.included li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--tv-mist);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.included svg {
+  flex: none;
+  margin-top: 1px;
+  font-size: 20px;
+  color: var(--tv-primary);
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--tv-text-2);
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.related {
+  padding-top: var(--section);
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1023.98px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .relatedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .relatedGrid > li:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .included {
+    grid-template-columns: 1fr;
+  }
+  .relatedGrid {
+    grid-template-columns: 1fr;
+  }
+  .relatedGrid > li:nth-child(3) {
+    display: block;
+  }
+}

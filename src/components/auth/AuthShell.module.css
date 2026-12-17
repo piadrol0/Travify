@@ -1,0 +1,134 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  min-height: 100svh;
+  background: #fff;
+}
+
+.visual {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100svh;
+  padding: 36px 40px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.img {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(6, 16, 32, 0.45) 0%, rgba(6, 16, 32, 0) 35%, rgba(6, 16, 32, 0) 55%, rgba(6, 16, 32, 0.6) 100%);
+}
+
+.logo {
+  display: block;
+  width: 136px;
+  color: #fff;
+  line-height: 0;
+}
+
+.logo svg {
+  width: 100%;
+  height: auto;
+}
+
+.tagline {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 28px clamp(20px, 5vw, 72px) 48px;
+}
+
+.back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--tv-text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--tv-deep);
+}
+
+.form {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 32px 0;
+}
+
+.title {
+  font-size: clamp(1.9rem, 1.6rem + 1vw, 2.4rem);
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: var(--tv-text-2);
+}
+
+.body {
+  margin-top: 32px;
+}
+
+.footer {
+  margin: 28px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--tv-line);
+  font-size: var(--fs-sm);
+  color: var(--tv-text-2);
+}
+
+.footer a {
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .visual {
+    position: relative;
+    height: 220px;
+    padding: 20px 20px 22px;
+  }
+  .logo {
+    width: 112px;
+  }
+  .tagline {
+    font-size: 1.5rem;
+  }
+  .back {
+    display: none;
+  }
+  .panel {
+    padding-top: 8px;
+  }
+  .form {
+    margin: 0 auto;
+  }
+}

@@ -1,5 +1,6 @@
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
+import DataTable from "@/components/admin/DataTable";
 import Pagination from "@/components/site/Pagination";
 import styles from "@/components/admin/Admin.module.css";
 import { requireStaff } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 export const metadata = { title: "Activity log" };
 
 const ENTITIES = ["Booking", "Destination", "Stay", "Post", "Testimonial", "Subscriber", "User", "SiteSettings"];
+const ENTITY_LABELS = { Post: "Story", SiteSettings: "Settings" };
 const PER_PAGE = 30;
 
 export default async function ActivityPage({ searchParams }) {
@@ -39,37 +41,22 @@ export default async function ActivityPage({ searchParams }) {
         basePath="/admin/activity"
         search={q}
         searchPlaceholder="Search descriptions"
-        filters={[{ name: "entity", label: "Type", value: entity?.toLowerCase(), options: ENTITIES.map((e) => ({ value: e.toLowerCase(), label: e === "SiteSettings" ? "Settings" : e })) }]}
+        filters={[{ name: "entity", label: "Type", value: entity?.toLowerCase(), options: ENTITIES.map((e) => ({ value: e.toLowerCase(), label: ENTITY_LABELS[e] || e })) }]}
       />
       <p className={styles.resultCount} role="status">
         {total} event{total === 1 ? "" : "s"}
       </p>
-      <div className={styles.tableWrap}>
-        {rows.length === 0 ? (
-          <p className={styles.emptyState}>No activity found.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">When</th>
-                <th scope="col">Who</th>
-                <th scope="col">Event</th>
-                <th scope="col">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(r.createdAt)}</td>
-                  <td>{r.actor ? <span title={r.actor.email}>{r.actor.name}</span> : <span className={styles.cellSub}>Website visitor</span>}</td>
-                  <td className={styles.mono}>{r.action}</td>
-                  <td>{r.summary}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        caption="Activity"
+        rows={rows}
+        empty="No activity found."
+        columns={[
+          { key: "summary", label: "Description", primary: true, render: (r) => r.summary },
+          { key: "who", label: "Who", render: (r) => (r.actor ? <span title={r.actor.email}>{r.actor.name}</span> : <span className={styles.cellSub}>Website visitor</span>) },
+          { key: "event", label: "Event", render: (r) => <span className={styles.cellSub}>{r.action}</span> },
+          { key: "when", label: "When", render: (r) => <span style={{ whiteSpace: "nowrap" }}>{formatDateTime(r.createdAt)}</span> },
+        ]}
+      />
       <Pagination page={page} pages={pages} basePath="/admin/activity" params={{ q, entity: entity?.toLowerCase() }} />
     </>
   );

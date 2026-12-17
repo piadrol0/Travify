@@ -2,72 +2,29 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { FaArrowRightLong } from "react-icons/fa6";
-import { IoChevronBack, IoChevronForward, IoLocationSharp } from "react-icons/io5";
+import Link from "next/link";
+import { IoChevronBack, IoChevronForward, IoLocationOutline } from "react-icons/io5";
 import stayBg from "@/assets/stays-bg.webp";
 import BookButton from "@/components/booking/BookButton";
 import { formatPrice } from "@/lib/format";
 import styles from "./StayPicks.module.css";
 
+/** "Top stay picks": the original stacked-card deck, now with real stay pages behind it. */
 export default function StayPicks({ stays }) {
   const [index, setIndex] = useState(0);
   const count = stays.length;
   const stay = stays[index];
-
   const go = (delta) => setIndex((i) => (i + delta + count) % count);
 
   return (
-    <section id="stays" className={styles.tweet} aria-labelledby="stays-title" aria-roledescription="carousel">
+    <section id="stays" className={styles.section} aria-labelledby="stays-title" aria-roledescription="carousel">
       <Image src={stayBg} alt="" fill placeholder="blur" sizes="100vw" className={styles.bg} />
-      <h2 id="stays-title" className={styles.h2}>
-        Where Comfort Meets Convenience - Our Top Stay Picks for You
-      </h2>
-
-      {stay ? (
-        <>
-          <div
-            className={styles.deck}
-            tabIndex={count > 1 ? 0 : undefined}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") go(1);
-              if (e.key === "ArrowLeft") go(-1);
-            }}
-          >
-            <article
-              key={stay.id}
-              className={styles.white}
-              aria-roledescription="slide"
-              aria-label={`${index + 1} of ${count}: ${stay.name}`}
-            >
-              <div className={styles.leftt}>
-                <Image src={stay.image} alt={stay.imageAlt || stay.name} fill sizes="200px" className={styles.cover} />
-              </div>
-              <div className={styles.rightt}>
-                <p className={styles.first}>
-                  -{stay.code}
-                  <span className={styles.imageMob}>
-                    <Image src={stay.image} alt="" fill sizes="56px" className={styles.cover} />
-                  </span>
-                </p>
-                <p className={styles.sec}>
-                  <span className={styles.bold}>{stay.name} -</span> {stay.description}
-                </p>
-                <p className={styles.meta}>
-                  <IoLocationSharp aria-hidden="true" /> {stay.location}
-                  {stay.pricePerNight != null && <strong> · from {formatPrice(stay.pricePerNight)}/night</strong>}
-                </p>
-                <BookButton
-                  className={`tv-link-arrow ${styles.book}`}
-                  item={{ kind: "stay", id: stay.id, title: stay.name, unitPrice: stay.pricePerNight }}
-                >
-                  Book this stay<span className="sr-only"> at {stay.name}</span> <FaArrowRightLong aria-hidden="true" />
-                </BookButton>
-              </div>
-            </article>
-            <div className={styles.white1} aria-hidden="true" />
-            <div className={styles.white2} aria-hidden="true" />
-          </div>
-
+      <div className={`tv-container ${styles.layout}`}>
+        <div className={styles.intro}>
+          <h2 id="stays-title" className={styles.title}>
+            Where comfort meets convenience — our top stay picks for you
+          </h2>
+          <p className={styles.lead}>Beachfront hotels, overwater villas and surf lodges, each one visited and vetted by our team.</p>
           {count > 1 && (
             <div className={styles.controls}>
               <button type="button" className={styles.control} onClick={() => go(-1)} aria-label="Previous stay">
@@ -81,10 +38,63 @@ export default function StayPicks({ stays }) {
               </button>
             </div>
           )}
-        </>
-      ) : (
-        <p className={styles.empty}>Our team is curating new stays — check back soon.</p>
-      )}
+          <Link href="/stays" className={`tv-btn tv-btn-white ${styles.all}`}>
+            View all stays
+          </Link>
+        </div>
+
+        {stay ? (
+          <div
+            className={styles.deck}
+            tabIndex={count > 1 ? 0 : undefined}
+            aria-label="Stay picks. Use the left and right arrow keys to browse."
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") go(1);
+              if (e.key === "ArrowLeft") go(-1);
+            }}
+          >
+            <span className={styles.layer2} aria-hidden="true" />
+            <span className={styles.layer1} aria-hidden="true" />
+            <article key={stay.id} className={styles.card} aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${stay.name}`}>
+              <div className={styles.media}>
+                <Image src={stay.image} alt={stay.imageAlt || stay.name} fill sizes="(max-width: 960px) 92vw, 520px" className={styles.cover} />
+                <span className={styles.code}>-{stay.code}</span>
+              </div>
+              <div className={styles.body}>
+                <p className={styles.place}>
+                  <IoLocationOutline aria-hidden="true" /> {stay.location}
+                </p>
+                <h3 className={styles.name}>{stay.name}</h3>
+                <p className={styles.desc}>{stay.description}</p>
+                <div className={styles.footer}>
+                  <p className={styles.price}>
+                    {stay.pricePerNight != null ? (
+                      <>
+                        <strong>{formatPrice(stay.pricePerNight)}</strong> <span>per night</span>
+                      </>
+                    ) : (
+                      <span>Price on request</span>
+                    )}
+                  </p>
+                  <div className={styles.actions}>
+                    <Link href={`/stays/${stay.slug}`} className="tv-btn tv-btn-secondary tv-btn-sm">
+                      View stay<span className="sr-only"> {stay.name}</span>
+                    </Link>
+                    <BookButton
+                      className="tv-btn tv-btn-primary tv-btn-sm"
+                      item={{ kind: "stay", id: stay.id, title: stay.name, unitPrice: stay.pricePerNight, image: stay.image }}
+                    >
+                      Book this stay<span className="sr-only"> at {stay.name}</span>
+                    </BookButton>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        ) : (
+          <p className={styles.empty}>Our team is curating new stays. Browse destinations in the meantime.</p>
+        )}
+      </div>
     </section>
   );
 }

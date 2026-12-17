@@ -1,7 +1,7 @@
 import { MdDownload } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
-import SortHeader from "@/components/admin/SortHeader";
+import DataTable from "@/components/admin/DataTable";
 import DeleteButton from "@/components/admin/DeleteButton";
 import Pagination from "@/components/site/Pagination";
 import styles from "@/components/admin/Admin.module.css";
@@ -27,16 +27,15 @@ export default async function SubscribersPage({ searchParams }) {
     prisma.subscriber.findMany({ where, orderBy, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const headerProps = { basePath: "/admin/subscribers", params: { q }, sort, dir };
 
   return (
     <>
       <PageHeader
         title="Subscribers"
-        subtitle="People who left their email in the “Reach Out Anytime” form."
+        subtitle="People who subscribed in the “Reach out anytime” section."
         crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Subscribers" }]}
         actions={
-          <a href={`/api/admin/subscribers/export${qs({ q })}`} className="tv-btn tv-btn-outline">
+          <a href={`/api/admin/subscribers/export${qs({ q })}`} className="tv-btn tv-btn-secondary">
             <MdDownload aria-hidden="true" /> Export CSV
           </a>
         }
@@ -45,40 +44,28 @@ export default async function SubscribersPage({ searchParams }) {
       <p className={styles.resultCount} role="status">
         {formatNumber(total)} subscriber{total === 1 ? "" : "s"}
       </p>
-      <div className={styles.tableWrap}>
-        {rows.length === 0 ? (
-          <p className={styles.emptyState}>{q ? "No subscribers match your search." : "No subscribers yet."}</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <SortHeader label="Email" column="email" {...headerProps} />
-                <th scope="col">Source</th>
-                <SortHeader label="Subscribed" column="created" {...headerProps} />
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <a href={`mailto:${s.email}`}>{s.email}</a>
-                  </td>
-                  <td>{s.source}</td>
-                  <td>{formatDateTime(s.createdAt)}</td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      <DeleteButton action={deleteSubscriber} id={s.id} label={s.email} message="The address is removed from the mailing list." />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        caption="Subscribers"
+        rows={rows}
+        sort={{ basePath: "/admin/subscribers", params: { q }, sort, dir }}
+        empty={q ? "No subscribers match your search." : "No subscribers yet."}
+        columns={[
+          { key: "email", label: "Email", sortKey: "email", primary: true, render: (s) => <a href={`mailto:${s.email}`}>{s.email}</a> },
+          { key: "source", label: "Source", render: (s) => s.source },
+          { key: "created", label: "Subscribed", sortKey: "created", render: (s) => formatDateTime(s.createdAt) },
+          {
+            key: "actions",
+            label: "Actions",
+            hideLabel: true,
+            actions: true,
+            render: (s) => (
+              <div className={styles.rowActions}>
+                <DeleteButton action={deleteSubscriber} id={s.id} label={s.email} message="The address is removed from the mailing list." />
+              </div>
+            ),
+          },
+        ]}
+      />
       <Pagination page={page} pages={pages} basePath="/admin/subscribers" params={{ q, sort, dir }} />
     </>
   );

@@ -1,30 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BsCalendarDate } from "react-icons/bs";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatShortDate } from "@/lib/format";
 import styles from "./PostCard.module.css";
 
-/** Blog card (originally the "Reason" component). */
-export default function PostCard({ post, headingLevel = 3 }) {
+/** Story card (the original "Reason" card): image, category, date, title and excerpt. */
+export default function PostCard({ post, headingLevel = 3, layout = "default", imageSizes }) {
   const Heading = `h${headingLevel}`;
   return (
-    <article className={styles.op1}>
-      <div className={styles.pic}>
-        <Image src={post.image} alt={post.imageAlt || ""} fill sizes="(max-width: 576px) 90vw, 330px" className={styles.img} />
+    <article className={`${styles.card} ${styles[layout] || ""}`}>
+      <div className={styles.media}>
+        <Image
+          src={post.image}
+          alt={post.imageAlt || ""}
+          fill
+          sizes={imageSizes || "(max-width: 640px) 90vw, (max-width: 1100px) 46vw, 400px"}
+          className={styles.img}
+        />
       </div>
-      <div className={styles.between}>
-        <span className={styles.traveling}>{CATEGORY_LABELS[post.category] || "Traveling"}</span>
-        <span className={styles.date}>
-          <BsCalendarDate aria-hidden="true" />
+      <div className={styles.body}>
+        <p className={styles.meta}>
+          <span className={styles.tag}>{CATEGORY_LABELS[post.category] || "Traveling"}</span>
           <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
-        </span>
+        </p>
+        <Heading className={styles.title}>
+          <Link href={`/blog/${post.slug}`} className={styles.link}>
+            {post.title}
+          </Link>
+        </Heading>
+        {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
       </div>
-      <Heading className={styles.caption}>
-        <Link href={`/blog/${post.slug}`} className={styles.link}>
-          {post.title}
-        </Link>
-      </Heading>
     </article>
   );
 }

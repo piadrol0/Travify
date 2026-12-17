@@ -5,19 +5,19 @@ import Form from "next/form";
 import { useRouter } from "next/navigation";
 import { FaSearch } from "react-icons/fa";
 import { IoLocationSharp } from "react-icons/io5";
-import { MdArticle } from "react-icons/md";
+import { MdArticle, MdHotel } from "react-icons/md";
 import styles from "./SearchBox.module.css";
 
 /**
  * Header search with live suggestions (combobox pattern).
  * Without JavaScript it still works as a plain GET form to /destinations?q=…
  */
-export default function SearchBox({ className = "", defaultValue = "" }) {
+export default function SearchBox({ className = "", defaultValue = "", tone = "light", size = "md", autoFocus = false, onNavigate }) {
   const router = useRouter();
   const id = useId();
   const listId = `${id}-list`;
   const [query, setQuery] = useState(defaultValue);
-  const [results, setResults] = useState({ destinations: [], posts: [] });
+  const [results, setResults] = useState({ destinations: [], posts: [], stays: [] });
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
@@ -31,6 +31,7 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
       meta: `${d.location}, ${d.country}`,
       type: "destination",
     })),
+    ...(results.stays || []).map((st) => ({ key: `s-${st.slug}`, href: `/stays/${st.slug}`, label: st.name, meta: `Stay in ${st.location}`, type: "stay" })),
     ...results.posts.map((p) => ({ key: `p-${p.slug}`, href: `/blog/${p.slug}`, label: p.title, meta: "Travel story", type: "post" })),
   ];
 
@@ -68,6 +69,12 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
 
   const showList = open && query.trim().length >= 2;
 
+  function go(href) {
+    setOpen(false);
+    onNavigate?.();
+    router.push(href);
+  }
+
   function onKeyDown(e) {
     if (!showList) return;
     if (e.key === "ArrowDown") {
@@ -78,16 +85,23 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
       setActive((i) => (options.length ? (i - 1 + options.length) % options.length : -1));
     } else if (e.key === "Enter" && active >= 0 && options[active]) {
       e.preventDefault();
-      setOpen(false);
-      router.push(options[active].href);
+      go(options[active].href);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
   }
 
   return (
-    <div ref={boxRef} className={`${styles.box} ${className}`}>
-      <Form action="/destinations" role="search" className={styles.form} onSubmit={() => setOpen(false)}>
+    <div ref={boxRef} className={`${styles.box} ${styles[tone] || ""} ${styles[size] || ""} ${className}`}>
+      <Form
+        action="/destinations"
+        role="search"
+        className={styles.form}
+        onSubmit={() => {
+          setOpen(false);
+          onNavigate?.();
+        }}
+      >
         <label htmlFor={`${id}-input`} className="sr-only">
           Search destinations
         </label>
@@ -99,7 +113,8 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
           type="search"
           name="q"
           className={styles.input}
-          placeholder="Where to? e.g. Hallstatt, Austria"
+          placeholder="Search destinations"
+          autoFocus={autoFocus}
           autoComplete="off"
           enterKeyHint="search"
           maxLength={80}
@@ -107,7 +122,7 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
-            if (e.target.value.trim().length < 2) setResults({ destinations: [], posts: [] });
+            if (e.target.value.trim().length < 2) setResults({ destinations: [], posts: [], stays: [] });
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
@@ -129,12 +144,11 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
                   onMouseEnter={() => setActive(i)}
                   onClick={(e) => {
                     e.preventDefault();
-                    setOpen(false);
-                    router.push(o.href);
+                    go(o.href);
                   }}
                 >
                   <span className={styles.optionIcon} aria-hidden="true">
-                    {o.type === "destination" ? <IoLocationSharp /> : <MdArticle />}
+                    {o.type === "destination" ? <IoLocationSharp /> : o.type === "stay" ? <MdHotel /> : <MdArticle />}
                   </span>
                   <span>
                     <span className={styles.optionLabel}>{o.label}</span>
@@ -144,14 +158,13 @@ export default function SearchBox({ className = "", defaultValue = "" }) {
               </li>
             ))}
           </ul>
-          {!loading && options.length === 0 && <p className={styles.empty}>No matches yet — press Enter to search all destinations.</p>}
+          {!loading && options.length === 0 && (
+            <p className={styles.empty}>No destination or story matches “{query.trim()}”. Try a country, a city or a landscape such as “lake”.</p>
+          )}
           <button
             type="button"
             className={styles.all}
-            onClick={() => {
-              setOpen(false);
-              router.push(`/destinations?q=${encodeURIComponent(query.trim())}`);
-            }}
+            onClick={() => go(`/destinations?q=${encodeURIComponent(query.trim())}`)}
           >
             See all results for “{query.trim()}”
           </button>

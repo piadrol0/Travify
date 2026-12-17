@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MdAdd, MdEdit } from "react-icons/md";
+import { MdAdd, MdEdit, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
-import SortHeader from "@/components/admin/SortHeader";
+import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
 import DeleteButton from "@/components/admin/DeleteButton";
 import Pagination from "@/components/site/Pagination";
@@ -42,13 +42,12 @@ export default async function AdminStaysPage({ searchParams }) {
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filterParams = { q, published: sp.published };
-  const headerProps = { basePath: "/admin/stays", params: filterParams, sort, dir };
 
   return (
     <>
       <PageHeader
         title="Stays"
-        subtitle="Hotels and villas shown in “Top Stay Picks” on the home page."
+        subtitle="Hotels, villas and lodges shown on the stays page and in “Top stay picks”."
         crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Stays" }]}
         actions={
           <Link href="/admin/stays/new" className="tv-btn tv-btn-primary">
@@ -68,63 +67,56 @@ export default async function AdminStaysPage({ searchParams }) {
       <p className={styles.resultCount} role="status">
         {total} stay{total === 1 ? "" : "s"}
       </p>
-      <div className={styles.tableWrap}>
-        {rows.length === 0 ? (
-          <p className={styles.emptyState}>No stays found.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <SortHeader label="Stay" column="name" {...headerProps} />
-                <SortHeader label="Code" column="code" {...headerProps} />
-                <SortHeader label="Per night" column="price" className={styles.num} {...headerProps} />
-                <th scope="col" className={styles.num}>
-                  Bookings
-                </th>
-                <th scope="col">Status</th>
-                <SortHeader label="Order" column="order" className={styles.num} {...headerProps} />
-                <SortHeader label="Updated" column="updated" {...headerProps} />
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <div className={styles.withThumb}>
-                      <span className={styles.thumb}>
-                        <Image src={s.image} alt="" fill sizes="56px" />
-                      </span>
-                      <span className={styles.cellMain}>
-                        <Link href={`/admin/stays/${s.id}`}>{s.name}</Link>
-                        <span className={styles.cellSub}>{s.location}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td className={styles.mono}>-{s.code}</td>
-                  <td className={styles.num}>{s.pricePerNight != null ? formatPrice(s.pricePerNight) : "—"}</td>
-                  <td className={styles.num}>{s._count.bookings}</td>
-                  <td>
-                    <StatusBadge status={s.published ? "published" : "draft"} label={s.published ? "Published" : "Hidden"} />
-                  </td>
-                  <td className={styles.num}>{s.sortOrder}</td>
-                  <td>{formatDate(s.updatedAt)}</td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      <Link href={`/admin/stays/${s.id}`} className={styles.iconAction} aria-label={`Edit ${s.name}`}>
-                        <MdEdit aria-hidden="true" />
-                      </Link>
-                      <DeleteButton action={deleteStay} id={s.id} label={`“${s.name}”`} message="The stay is removed from the website. Existing bookings keep their details." />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        caption="Stays"
+        rows={rows}
+        sort={{ basePath: "/admin/stays", params: filterParams, sort, dir }}
+        empty="No stays match these filters."
+        columns={[
+          {
+            key: "name",
+            label: "Stay",
+            sortKey: "name",
+            primary: true,
+            render: (s) => (
+              <div className={styles.withThumb}>
+                <span className={styles.thumb}>
+                  <Image src={s.image} alt="" fill sizes="56px" />
+                </span>
+                <span className={styles.cellMain}>
+                  <Link href={`/admin/stays/${s.id}`}>{s.name}</Link>
+                  <span className={styles.cellSub}>{s.location}</span>
+                </span>
+              </div>
+            ),
+          },
+          { key: "code", label: "Code", sortKey: "code", render: (s) => <span className={styles.mono}>-{s.code}</span> },
+          { key: "price", label: "Per night", sortKey: "price", align: "end", render: (s) => (s.pricePerNight != null ? formatPrice(s.pricePerNight) : "—") },
+          { key: "bookings", label: "Bookings", align: "end", render: (s) => s._count.bookings },
+          { key: "status", label: "Status", render: (s) => <StatusBadge status={s.published ? "published" : "draft"} label={s.published ? "Published" : "Hidden"} /> },
+          { key: "order", label: "Order", sortKey: "order", align: "end", render: (s) => s.sortOrder },
+          { key: "updated", label: "Updated", sortKey: "updated", render: (s) => formatDate(s.updatedAt) },
+          {
+            key: "actions",
+            label: "Actions",
+            hideLabel: true,
+            actions: true,
+            render: (s) => (
+              <div className={styles.rowActions}>
+                {s.published && (
+                  <Link href={`/stays/${s.slug}`} target="_blank" rel="noopener" className={styles.iconAction} aria-label={`View ${s.name} on the website`}>
+                    <MdOpenInNew aria-hidden="true" />
+                  </Link>
+                )}
+                <Link href={`/admin/stays/${s.id}`} className={styles.iconAction} aria-label={`Edit ${s.name}`}>
+                  <MdEdit aria-hidden="true" />
+                </Link>
+                <DeleteButton action={deleteStay} id={s.id} label={`“${s.name}”`} message="The stay is removed from the website. Existing bookings keep their details." />
+              </div>
+            ),
+          },
+        ]}
+      />
       <Pagination page={page} pages={pages} basePath="/admin/stays" params={{ ...filterParams, sort, dir }} />
     </>
   );

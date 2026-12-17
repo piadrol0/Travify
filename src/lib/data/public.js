@@ -113,7 +113,7 @@ const cachedDestinationBySlug = unstable_cache(
   async (slug) =>
     prisma.destination.findFirst({
       where: { slug, published: true },
-      select: { ...destinationCard, description: true, updatedAt: true },
+      select: { ...destinationCard, description: true, highlights: true, updatedAt: true },
     }),
   ["destination-by-slug"],
   { tags: [TAGS.destinations], revalidate: HOUR }
@@ -155,13 +155,27 @@ export async function getRelatedDestinations(destination) {
 // Stays
 // ---------------------------------------------------------------
 
+const stayCard = {
+  id: true,
+  code: true,
+  slug: true,
+  name: true,
+  location: true,
+  description: true,
+  image: true,
+  imageAlt: true,
+  pricePerNight: true,
+  maxGuests: true,
+  amenities: true,
+};
+
 const cachedStays = unstable_cache(
   async () =>
     prisma.stay.findMany({
       where: { published: true },
       orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
-      take: 12,
-      select: { id: true, code: true, name: true, location: true, description: true, image: true, imageAlt: true, pricePerNight: true },
+      take: 24,
+      select: stayCard,
     }),
   ["stays"],
   { tags: [TAGS.stays], revalidate: HOUR }
@@ -170,6 +184,50 @@ const cachedStays = unstable_cache(
 export async function getStays() {
   await connection();
   return cachedStays();
+}
+
+const cachedStayBySlug = unstable_cache(
+  async (slug) =>
+    prisma.stay.findFirst({
+      where: { slug, published: true },
+      select: { ...stayCard, details: true, updatedAt: true },
+    }),
+  ["stay-by-slug"],
+  { tags: [TAGS.stays], revalidate: HOUR }
+);
+
+export async function getStayBySlug(slug) {
+  await connection();
+  const st = await cachedStayBySlug(String(slug).slice(0, 100));
+  return st ? { ...st, updatedAt: iso(st.updatedAt) } : null;
+}
+
+// ---------------------------------------------------------------
+// Landscapes (home "browse by landscape")
+// ---------------------------------------------------------------
+
+const cachedLandscapeSummary = unstable_cache(
+  async () => {
+    const rows = await prisma.destination.findMany({
+      where: { published: true },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+      select: { landscape: true, image: true, imageAlt: true },
+    });
+    const map = new Map();
+    for (const r of rows) {
+      const entry = map.get(r.landscape) || { landscape: r.landscape, count: 0, image: r.image, imageAlt: r.imageAlt };
+      entry.count += 1;
+      map.set(r.landscape, entry);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count);
+  },
+  ["landscape-summary"],
+  { tags: [TAGS.destinations], revalidate: HOUR }
+);
+
+export async function getLandscapeSummary() {
+  await connection();
+  return cachedLandscapeSummary();
 }
 
 // ---------------------------------------------------------------
@@ -312,7 +370,7 @@ export async function getSiteSettings() {
 const cachedSuggestions = unstable_cache(
   async (q) => {
     const contains = { contains: q, mode: "insensitive" };
-    const [destinations, posts] = await Promise.all([
+    const [destinations, posts, stays] = await Promise.all([
       prisma.destination.findMany({
         where: { published: true, OR: [{ title: contains }, { location: contains }, { country: contains }] },
         orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
@@ -325,16 +383,22 @@ const cachedSuggestions = unstable_cache(
         take: 3,
         select: { slug: true, title: true },
       }),
+      prisma.stay.findMany({
+        where: { published: true, OR: [{ name: contains }, { location: contains }] },
+        orderBy: { sortOrder: "asc" },
+        take: 3,
+        select: { slug: true, name: true, location: true },
+      }),
     ]);
-    return { destinations, posts };
+    return { destinations, posts, stays };
   },
   ["search-suggestions"],
-  { tags: [TAGS.destinations, TAGS.posts], revalidate: 600 }
+  { tags: [TAGS.destinations, TAGS.posts, TAGS.stays], revalidate: 600 }
 );
 
 export async function getSearchSuggestions(q) {
   const term = String(q || "").trim().slice(0, 60);
-  if (term.length < 2) return { destinations: [], posts: [] };
+  if (term.length < 2) return { destinations: [], posts: [], stays: [] };
   return cachedSuggestions(term.toLowerCase());
 }
 
@@ -344,9 +408,10 @@ export async function getSearchSuggestions(q) {
 
 export async function getSitemapEntries() {
   await connection();
-  const [destinations, posts] = await Promise.all([
+  const [destinations, posts, stays] = await Promise.all([
     prisma.destination.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     prisma.post.findMany({ where: { published: true, publishedAt: { lte: new Date() } }, select: { slug: true, updatedAt: true } }),
+    prisma.stay.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
   ]);
-  return { destinations, posts };
+  return { destinations, posts, stays };
 }

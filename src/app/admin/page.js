@@ -42,6 +42,28 @@ export default async function DashboardPage({ searchParams }) {
           </>
         }
       />
+      {user.role === "ADMIN" && data.openResets.length > 0 && (
+        <div className={styles.callout} role="status">
+          <div>
+            <p>
+              <strong>
+                {data.openResets.length} password reset {data.openResets.length === 1 ? "request" : "requests"}
+              </strong>{" "}
+              waiting for a reset link.
+            </p>
+            <ul>
+              {data.openResets.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/admin/users/${r.user.id}`}>{r.user.name}</Link> ({r.user.email}), {relativeTime(r.createdAt)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link href="/admin/users?reset=open" className="tv-btn tv-btn-secondary tv-btn-sm">
+            Review requests
+          </Link>
+        </div>
+      )}
       {denied && (
         <div className="tv-alert tv-alert-error" role="alert" style={{ marginBottom: 16 }}>
           That area is only available to administrators.
@@ -61,7 +83,7 @@ export default async function DashboardPage({ searchParams }) {
           <span className={styles.statIcon} aria-hidden="true">
             <MdEventNote />
           </span>
-          <span className={styles.statLabel}>Bookings · last 30 days</span>
+          <span className={styles.statLabel}>Bookings, last 30 days</span>
           <span className={styles.statValue}>{formatNumber(bookings.last30)}</span>
           <span className={styles.statHint}>{trend(bookings.last30, bookings.prev30)}</span>
         </Link>
@@ -86,7 +108,7 @@ export default async function DashboardPage({ searchParams }) {
       <div className={styles.grid3}>
         <section className={styles.card} aria-labelledby="chart-title">
           <h2 id="chart-title" className={styles.cardTitle}>
-            Booking requests · last 30 days
+            Booking requests, last 30 days
             <Link href="/admin/bookings">All bookings</Link>
           </h2>
           <BookingsChart series={data.series} />
@@ -190,7 +212,7 @@ export default async function DashboardPage({ searchParams }) {
                     <span className={styles.activityText}>
                       <span>{a.summary}</span>
                       <small>
-                        {a.actor?.name || "Website visitor"} · {relativeTime(a.createdAt)}
+                        {a.actor?.name || "Website visitor"}, {relativeTime(a.createdAt)}
                       </small>
                     </span>
                   </li>
@@ -204,15 +226,15 @@ export default async function DashboardPage({ searchParams }) {
             </h2>
             <dl className={styles.definition}>
               <dt>Database</dt>
-              <dd className={styles.statusOk}>Connected · {data.dbLatency} ms</dd>
+              <dd className={styles.statusOk}>Connected ({data.dbLatency} ms)</dd>
               <dt>Destinations</dt>
               <dd>
                 {data.content.destinationsPublished} published of {data.content.destinations}
               </dd>
-              <dt>Stays / Posts</dt>
-              <dd>
-                {data.content.staysPublished} stays · {data.content.postsPublished} posts
-              </dd>
+              <dt>Stays</dt>
+              <dd>{data.content.staysPublished} published</dd>
+              <dt>Stories</dt>
+              <dd>{data.content.postsPublished} published</dd>
               <dt>Testimonials</dt>
               <dd>{data.content.testimonialsPublished} published</dd>
               <dt>Travellers</dt>

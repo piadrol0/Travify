@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MdDownload, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
-import SortHeader from "@/components/admin/SortHeader";
+import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
 import Pagination from "@/components/site/Pagination";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -54,8 +54,7 @@ export default async function BookingsPage({ searchParams }) {
     }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const params = { q, status: status?.toLowerCase(), sort, dir };
-  const headerProps = { basePath: "/admin/bookings", params: { q, status: status?.toLowerCase() }, sort, dir };
+  const filterParams = { q, status: status?.toLowerCase() };
 
   return (
     <>
@@ -64,7 +63,7 @@ export default async function BookingsPage({ searchParams }) {
         subtitle="Booking requests sent from the website. Confirm, complete or cancel them here."
         crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Bookings" }]}
         actions={
-          <a href={`/api/admin/bookings/export${qs({ q, status: status?.toLowerCase() })}`} className="tv-btn tv-btn-outline">
+          <a href={`/api/admin/bookings/export${qs(filterParams)}`} className="tv-btn tv-btn-secondary">
             <MdDownload aria-hidden="true" /> Export CSV
           </a>
         }
@@ -81,68 +80,66 @@ export default async function BookingsPage({ searchParams }) {
       <p className={styles.resultCount} role="status">
         {formatNumber(total)} booking{total === 1 ? "" : "s"}
       </p>
-      <div className={styles.tableWrap}>
-        {bookings.length === 0 ? (
-          <p className={styles.emptyState}>{q || status ? "No bookings match these filters." : "No booking requests yet."}</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Reference</th>
-                <SortHeader label="Guest" column="guest" {...headerProps} />
-                <th scope="col">Trip</th>
-                <SortHeader label="Travel date" column="travel" {...headerProps} />
-                <SortHeader label="Est. total" column="total" className={styles.num} {...headerProps} />
-                <th scope="col">Status</th>
-                <SortHeader label="Received" column="created" {...headerProps} />
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {bookings.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    <Link href={`/admin/bookings/${b.id}`} className={styles.mono}>
-                      {b.reference}
-                    </Link>
-                  </td>
-                  <td>
-                    <div className={styles.cellMain}>
-                      <span>{b.fullName}</span>
-                      <span className={styles.cellSub}>{b.email}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div className={styles.cellMain}>
-                      <span>{b.itemTitle}</span>
-                      <span className={styles.cellSub}>
-                        {b.stayId ? "Stay" : "Destination"} · {b.guests} guest{b.guests > 1 ? "s" : ""}
-                        {b.nights ? ` · ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
-                      </span>
-                    </div>
-                  </td>
-                  <td>{formatDate(b.travelDate)}</td>
-                  <td className={styles.num}>{b.estimatedTotal != null ? formatPrice(b.estimatedTotal) : "—"}</td>
-                  <td>
-                    <StatusBadge status={b.status} />
-                  </td>
-                  <td>{formatDate(b.createdAt)}</td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      <Link href={`/admin/bookings/${b.id}`} className={styles.iconAction} aria-label={`Open booking ${b.reference}`}>
-                        <MdOpenInNew aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-      <Pagination page={page} pages={pages} basePath="/admin/bookings" params={params} />
+      <DataTable
+        caption="Bookings"
+        rows={bookings}
+        sort={{ basePath: "/admin/bookings", params: filterParams, sort, dir }}
+        empty={q || status ? "No bookings match these filters." : "No booking requests yet. They appear here as soon as travellers send them."}
+        columns={[
+          {
+            key: "ref",
+            label: "Booking",
+            primary: true,
+            render: (b) => (
+              <span className={styles.cellMain}>
+                <Link href={`/admin/bookings/${b.id}`} className={styles.mono}>
+                  {b.reference}
+                </Link>
+                <span className={styles.cellSub}>{b.itemTitle}</span>
+              </span>
+            ),
+          },
+          {
+            key: "guest",
+            label: "Guest",
+            sortKey: "guest",
+            render: (b) => (
+              <span className={styles.cellMain}>
+                <span>{b.fullName}</span>
+                <span className={styles.cellSub}>{b.email}</span>
+              </span>
+            ),
+          },
+          {
+            key: "party",
+            label: "Party",
+            render: (b) => (
+              <span className={styles.cellSub}>
+                {b.stayId ? "Stay" : "Trip"}, {b.guests} guest{b.guests > 1 ? "s" : ""}
+                {b.nights ? `, ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
+              </span>
+            ),
+          },
+          { key: "travel", label: "Travel date", sortKey: "travel", render: (b) => formatDate(b.travelDate) },
+          { key: "total", label: "Est. total", sortKey: "total", align: "end", render: (b) => (b.estimatedTotal != null ? formatPrice(b.estimatedTotal) : "—") },
+          { key: "status", label: "Status", render: (b) => <StatusBadge status={b.status} /> },
+          { key: "created", label: "Received", sortKey: "created", render: (b) => formatDate(b.createdAt) },
+          {
+            key: "actions",
+            label: "Actions",
+            hideLabel: true,
+            actions: true,
+            render: (b) => (
+              <div className={styles.rowActions}>
+                <Link href={`/admin/bookings/${b.id}`} className={styles.iconAction} aria-label={`Open booking ${b.reference}`}>
+                  <MdOpenInNew aria-hidden="true" />
+                </Link>
+              </div>
+            ),
+          },
+        ]}
+      />
+      <Pagination page={page} pages={pages} basePath="/admin/bookings" params={{ ...filterParams, sort, dir }} />
     </>
   );
 }

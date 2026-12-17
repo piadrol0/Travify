@@ -102,6 +102,9 @@ export async function createBookingAction(_prevState, formData) {
     itemTitle,
     travelDate: booking.travelDate.toISOString(),
     email: data.email,
+    guests: data.guests,
+    nights: isStay ? data.nights : null,
+    estimatedTotal,
     signedIn: Boolean(user),
   };
 }

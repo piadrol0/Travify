@@ -10,9 +10,12 @@ export const metadata = {
 export default async function AdminLayout({ children }) {
   // Every admin page and action re-checks authorization; this guard protects the shell itself.
   const user = await requireStaff("/admin");
-  const pendingCount = await prisma.booking.count({ where: { status: "PENDING" } });
+  const [pendingCount, resetCount] = await Promise.all([
+    prisma.booking.count({ where: { status: "PENDING" } }),
+    user.role === "ADMIN" ? prisma.passwordResetRequest.count({ where: { resolvedAt: null } }) : 0,
+  ]);
   return (
-    <AdminShell user={user} pendingCount={pendingCount}>
+    <AdminShell user={user} pendingCount={pendingCount} resetCount={resetCount}>
       {children}
     </AdminShell>
   );

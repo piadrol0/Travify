@@ -10,77 +10,80 @@ export function getSiteUrl() {
   return raw.replace(/\/+$/, "");
 }
 
-export const NAV_LINKS = [
-  { href: "/", label: "Home" },
+/** Desktop header navigation. */
+export const PRIMARY_NAV = [
   { href: "/destinations", label: "Destinations" },
-  { href: "/#stays", label: "Stays" },
-  { href: "/blog", label: "Blog" },
-  { href: "/about", label: "About Us" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/stays", label: "Stays" },
+  { href: "/blog", label: "Stories" },
+  { href: "/about", label: "About" },
+  { href: "#contact", label: "Contact" },
 ];
 
+/** Mobile menu: home first, then the primary navigation. */
+export const NAV_LINKS = [{ href: "/", label: "Home" }, ...PRIMARY_NAV];
+
 export const ADVENTURES = {
-  title: "Elevate Your Adventures",
+  title: "Elevate your adventures",
   intro:
     "From coral reefs to alpine lakes, Travify plans every detail so you can focus on the experience. Hand-picked destinations, trusted local guides and flexible bookings make every trip effortless.",
   features: [
     {
       icon: "sun",
-      title: "Diving and Snorkeling",
+      title: "Diving and snorkelling",
       text: "Explore coral reefs and crystal-clear lagoons with certified instructors and quality gear.",
     },
     {
       icon: "user",
-      title: "Professional Tour Guide",
+      title: "Professional tour guides",
       text: "Local experts who know the stories, shortcuts and hidden spots of every destination.",
     },
     {
       icon: "camera",
-      title: "Memorable",
+      title: "Memorable moments",
       text: "Moments worth keeping, from sunrise hikes to candle-lit dinners by the sea.",
     },
     {
       icon: "star",
-      title: "Easy and Comfy",
+      title: "Easy and comfortable",
       text: "Simple online booking, flexible dates and comfortable stays at every stop.",
     },
   ],
 };
 
 export const CONTACT_COPY = {
-  titleLine1: "Reach Out Anytime",
-  titleLine2: "For Trips Or Info",
-  text: "Leave your email and our travel team will get in touch with trip ideas, seasonal offers and answers to your questions.",
+  titleLine1: "Reach out anytime",
+  titleLine2: "for trips or info",
+  text: "Get trip ideas and seasonal offers from our travel team, or reach us directly — we answer every message.",
 };
 
 export const FOOTER_COPY = {
-  headline: "Your Next Journey Starts Here",
-  subline: "Hand-Picked Destinations, Trusted Guides And Stays You Will Love",
+  headline: "Your next journey starts here.",
+  subline: "Hand-picked destinations, trusted guides and stays you will love.",
 };
 
 export const FOOTER_COLUMNS = [
   {
-    title: "General",
+    title: "Travify",
     links: [
-      { href: "/", label: "Home" },
-      { href: "/about", label: "About Us" },
-      { href: "/about#how-it-works", label: "How It Works" },
+      { href: "/about", label: "About us" },
+      { href: "/about#how-it-works", label: "How it works" },
+      { href: "/blog?category=guides", label: "Travel guides" },
     ],
   },
   {
-    title: "About",
+    title: "Explore",
     links: [
-      { href: "/blog", label: "Blog" },
       { href: "/destinations", label: "Destinations" },
-      { href: "/blog?category=culture", label: "Culture" },
+      { href: "/stays", label: "Stays" },
+      { href: "/blog", label: "Travel stories" },
     ],
   },
   {
-    title: "Resource",
+    title: "Help",
     links: [
-      { href: "/blog?category=guides", label: "Travel Guides" },
       { href: "/about#faq", label: "FAQ" },
-      { href: "/#contact", label: "Contact" },
+      { href: "/account", label: "My bookings" },
+      { href: "#contact", label: "Contact us" },
     ],
   },
 ];

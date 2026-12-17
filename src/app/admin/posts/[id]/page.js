@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { toDateInputValue } from "@/lib/format";
 import { updatePost } from "../../_actions/posts";
 
-export const metadata = { title: "Edit post" };
+export const metadata = { title: "Edit story" };
 
 export default async function EditPostPage({ params }) {
   await requireStaff("/admin/posts");
@@ -16,7 +16,7 @@ export default async function EditPostPage({ params }) {
   if (!post) notFound();
   return (
     <>
-      <PageHeader title={post.title} subtitle="Edit post" crumbs={[{ href: "/admin", label: "Dashboard" }, { href: "/admin/posts", label: "Blog posts" }, { label: "Edit" }]} />
+      <PageHeader title={post.title} subtitle="Edit story" crumbs={[{ href: "/admin", label: "Dashboard" }, { href: "/admin/posts", label: "Stories" }, { label: "Edit" }]} />
       <AdminForm
         action={updatePost.bind(null, post.id)}
         fields={postFields}

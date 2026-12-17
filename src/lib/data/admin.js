@@ -77,6 +77,12 @@ export async function getDashboardData() {
     }),
     bookingsPerDay(30),
   ]);
+  const openResets = await prisma.passwordResetRequest.findMany({
+    where: { resolvedAt: null },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+    select: { id: true, createdAt: true, user: { select: { id: true, name: true, email: true } } },
+  });
 
   const byStatus = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
   return {
@@ -96,5 +102,6 @@ export async function getDashboardData() {
     recentBookings,
     recentActivity,
     series,
+    openResets,
   };
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MdAdd, MdEdit, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
 import ListToolbar from "@/components/admin/ListToolbar";
-import SortHeader from "@/components/admin/SortHeader";
+import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
 import DeleteButton from "@/components/admin/DeleteButton";
 import Pagination from "@/components/site/Pagination";
@@ -16,7 +16,7 @@ import { PAGE_SIZE, boolParam, enumParam, pageParam, sortParam, str } from "@/li
 import { formatDate } from "@/lib/format";
 import { deletePost } from "../_actions/posts";
 
-export const metadata = { title: "Blog posts" };
+export const metadata = { title: "Stories" };
 
 const SORTS = {
   published: (dir) => [{ publishedAt: dir }],
@@ -50,17 +50,17 @@ export default async function AdminPostsPage({ searchParams }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const now = new Date();
   const filterParams = { q, category: category?.toLowerCase(), published: sp.published };
-  const headerProps = { basePath: "/admin/posts", params: filterParams, sort, dir };
+  const state = (p) => (p.published && p.publishedAt > now ? "scheduled" : p.published ? "live" : "draft");
 
   return (
     <>
       <PageHeader
-        title="Blog posts"
-        subtitle="Travel stories shown on the home page and the blog."
-        crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Blog posts" }]}
+        title="Stories"
+        subtitle="Travel stories shown on the home page and the stories page."
+        crumbs={[{ href: "/admin", label: "Dashboard" }, { label: "Stories" }]}
         actions={
           <Link href="/admin/posts/new" className="tv-btn tv-btn-primary">
-            <MdAdd aria-hidden="true" /> New post
+            <MdAdd aria-hidden="true" /> New story
           </Link>
         }
       />
@@ -77,71 +77,65 @@ export default async function AdminPostsPage({ searchParams }) {
         ]}
       />
       <p className={styles.resultCount} role="status">
-        {total} post{total === 1 ? "" : "s"}
+        {total} {total === 1 ? "story" : "stories"}
       </p>
-      <div className={styles.tableWrap}>
-        {rows.length === 0 ? (
-          <p className={styles.emptyState}>No posts found.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <SortHeader label="Post" column="title" {...headerProps} />
-                <th scope="col">Category</th>
-                <th scope="col">Status</th>
-                <SortHeader label="Publish date" column="published" {...headerProps} />
-                <SortHeader label="Updated" column="updated" {...headerProps} />
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((p) => {
-                const scheduled = p.published && p.publishedAt > now;
-                const live = p.published && !scheduled;
-                return (
-                  <tr key={p.id}>
-                    <td>
-                      <div className={styles.withThumb}>
-                        <span className={styles.thumb}>
-                          <Image src={p.image} alt="" fill sizes="56px" />
-                        </span>
-                        <span className={styles.cellMain}>
-                          <Link href={`/admin/posts/${p.id}`}>{p.title}</Link>
-                          {p.authorName && <span className={styles.cellSub}>By {p.authorName}</span>}
-                        </span>
-                      </div>
-                    </td>
-                    <td>{CATEGORY_LABELS[p.category]}</td>
-                    <td>
-                      <StatusBadge
-                        status={live ? "published" : scheduled ? "pending" : "draft"}
-                        label={live ? "Published" : scheduled ? "Scheduled" : "Draft"}
-                      />
-                    </td>
-                    <td>{formatDate(p.publishedAt)}</td>
-                    <td>{formatDate(p.updatedAt)}</td>
-                    <td>
-                      <div className={styles.rowActions}>
-                        {live && (
-                          <Link href={`/blog/${p.slug}`} target="_blank" rel="noopener" className={styles.iconAction} aria-label={`View ${p.title} on the website`}>
-                            <MdOpenInNew aria-hidden="true" />
-                          </Link>
-                        )}
-                        <Link href={`/admin/posts/${p.id}`} className={styles.iconAction} aria-label={`Edit ${p.title}`}>
-                          <MdEdit aria-hidden="true" />
-                        </Link>
-                        <DeleteButton action={deletePost} id={p.id} label={`“${p.title}”`} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        caption="Stories"
+        rows={rows}
+        sort={{ basePath: "/admin/posts", params: filterParams, sort, dir }}
+        empty="No stories match these filters."
+        columns={[
+          {
+            key: "title",
+            label: "Story",
+            sortKey: "title",
+            primary: true,
+            render: (p) => (
+              <div className={styles.withThumb}>
+                <span className={styles.thumb}>
+                  <Image src={p.image} alt="" fill sizes="56px" />
+                </span>
+                <span className={styles.cellMain}>
+                  <Link href={`/admin/posts/${p.id}`}>{p.title}</Link>
+                  {p.authorName && <span className={styles.cellSub}>By {p.authorName}</span>}
+                </span>
+              </div>
+            ),
+          },
+          { key: "category", label: "Category", render: (p) => CATEGORY_LABELS[p.category] },
+          {
+            key: "status",
+            label: "Status",
+            render: (p) => {
+              const st = state(p);
+              return (
+                <StatusBadge status={st === "live" ? "published" : st === "scheduled" ? "pending" : "draft"} label={st === "live" ? "Published" : st === "scheduled" ? "Scheduled" : "Draft"} />
+              );
+            },
+          },
+          { key: "published", label: "Publish date", sortKey: "published", render: (p) => formatDate(p.publishedAt) },
+          { key: "updated", label: "Updated", sortKey: "updated", render: (p) => formatDate(p.updatedAt) },
+          {
+            key: "actions",
+            label: "Actions",
+            hideLabel: true,
+            actions: true,
+            render: (p) => (
+              <div className={styles.rowActions}>
+                {state(p) === "live" && (
+                  <Link href={`/blog/${p.slug}`} target="_blank" rel="noopener" className={styles.iconAction} aria-label={`View ${p.title} on the website`}>
+                    <MdOpenInNew aria-hidden="true" />
+                  </Link>
+                )}
+                <Link href={`/admin/posts/${p.id}`} className={styles.iconAction} aria-label={`Edit ${p.title}`}>
+                  <MdEdit aria-hidden="true" />
+                </Link>
+                <DeleteButton action={deletePost} id={p.id} label={`“${p.title}”`} />
+              </div>
+            ),
+          },
+        ]}
+      />
       <Pagination page={page} pages={pages} basePath="/admin/posts" params={{ ...filterParams, sort, dir }} />
     </>
   );

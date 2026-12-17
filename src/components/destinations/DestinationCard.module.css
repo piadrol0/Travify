@@ -1,142 +1,156 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px;
-  border: 3px solid var(--tv-line);
-  border-radius: var(--tv-radius-lg);
-  background-color: #fff;
-  box-shadow: var(--tv-shadow-sm);
+  overflow: hidden;
+  border: 1px solid var(--tv-line);
+  border-radius: var(--r-lg);
+  background: #fff;
   transition:
-    box-shadow 0.25s var(--tv-ease),
-    transform 0.25s var(--tv-ease);
+    box-shadow var(--tv-med) var(--tv-ease),
+    border-color var(--tv-med) var(--tv-ease);
 }
 
 .card:hover {
-  box-shadow: var(--tv-shadow);
-  transform: translateY(-2px);
+  border-color: transparent;
+  box-shadow: var(--sh-2);
 }
 
-.pic {
+.card:focus-within {
+  border-color: var(--tv-line-strong);
+}
+
+.media {
   position: relative;
-  display: block;
   flex: none;
-  height: 225px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: var(--tv-radius-lg);
+  background: var(--tv-mist);
 }
 
 .img {
   object-fit: cover;
-  border-radius: var(--tv-radius-lg);
-  transition: transform 0.5s var(--tv-ease);
+  transition: transform 0.7s var(--tv-ease);
 }
 
 .card:hover .img {
   transform: scale(1.04);
 }
 
+.tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--tv-deep);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+
 .meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 16px 4px 0;
-  font-size: 13px;
+  gap: 12px;
+  margin: 0;
+  font-size: var(--fs-xs);
   color: var(--tv-muted);
 }
 
-.location {
+.place,
+.duration {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
+}
+
+.place {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.price {
+.duration {
   flex: none;
-  font-weight: 600;
-  color: var(--tv-navy);
 }
 
 .title {
-  margin: 6px 4px 0;
-  font-family: var(--tv-font-display);
-  font-size: 1.2rem;
-  font-weight: 400;
+  margin: 8px 0 0;
+  font-size: 1.18rem;
+  font-weight: 500;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
-.title a {
-  color: var(--tv-ink);
+.link {
+  color: var(--tv-deep);
   text-decoration: none;
 }
 
-.title a:hover {
-  color: var(--tv-primary);
+/* The whole card opens the destination; the book button sits above this layer. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px var(--tv-primary);
 }
 
 .summary {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin: 8px 4px 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #444;
-}
-
-.rule {
-  width: 90%;
-  margin: auto auto 0;
-  padding-top: 12px;
-  border: 0;
-  border-bottom: 1px solid #ddd;
-  opacity: 1;
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--tv-text-2);
 }
 
 .footer {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 10px 0 4px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.price {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--tv-muted);
+}
+
+.price strong {
+  font-size: 1.15rem;
   font-weight: 600;
+  color: var(--tv-deep);
 }
 
 .book {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: var(--tv-ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  border-radius: var(--tv-radius-sm);
-  transition: color 0.2s var(--tv-ease);
-}
-
-.book:hover {
-  color: var(--tv-primary);
-}
-
-.more {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--tv-ink);
-  transition:
-    background-color 0.2s var(--tv-ease),
-    transform 0.2s var(--tv-ease);
-}
-
-.more:hover {
-  background: var(--tv-surface-alt);
-  transform: translateX(3px);
+  position: relative;
+  z-index: 2;
 }

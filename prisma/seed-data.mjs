@@ -9,6 +9,7 @@ export const settings = {
 export const destinations = [
   {
     slug: "sunset-cruise-white-haven-beach",
+    highlights: ["Afternoon sail through the Whitsunday Passage", "Snorkelling gear and stand-up paddle boards", "Guided walk to the Hill Inlet lookout", "Sunset canapés and drinks on deck"],
     title: "Sunset Cruise in White Haven Beach",
     location: "Whitsunday Islands",
     country: "Australia",
@@ -29,6 +30,7 @@ The cruise ends with canapés and a sunset toast on the water before a gentle sa
   },
   {
     slug: "hallstatt-lakeside-village",
+    highlights: ["Three nights of lakeside accommodation", "Guided tour of the world's oldest salt mine", "Funicular ride to the Skywalk viewpoint", "Boat transfer across the Hallstätter See"],
     title: "Hallstatt Lakeside Village",
     location: "Hallstatt",
     country: "Austria",
@@ -49,6 +51,7 @@ Our four-day itinerary includes lakeside accommodation, a guided salt-mine tour 
   },
   {
     slug: "bunda-cliffs-coastal-road-trip",
+    highlights: ["Fully equipped 4WD for the Eyre Highway", "Five nights of accommodation along the route", "Curated route notes and satellite messenger", "Head of Bight whale-watching (June to October)"],
     title: "Bunda Cliffs Coastal Road Trip",
     location: "Nullarbor Plain",
     country: "Australia",
@@ -69,6 +72,7 @@ The package includes a fully equipped 4WD, route notes, satellite messenger and 
   },
   {
     slug: "oeschinen-lake-alpine-hike",
+    highlights: ["Two nights in a family-run chalet", "Gondola passes from Kandersteg", "Guided panoramic hike above the lake"],
     title: "Oeschinen Lake Alpine Hike",
     location: "Kandersteg",
     country: "Switzerland",
@@ -89,6 +93,7 @@ Three days, two nights in a family-run chalet, gondola passes and a guided panor
   },
   {
     slug: "geirangerfjord-scenic-cruise",
+    highlights: ["Full-length Geirangerfjord cruise", "Guided sunrise kayak trip", "Four nights with fjord views", "Drives to the Eagle Road and Dalsnibba viewpoints"],
     title: "Geirangerfjord Scenic Cruise",
     location: "Geiranger",
     country: "Norway",
@@ -109,6 +114,7 @@ The five-day package includes the fjord cruise, a guided kayak trip and four nig
   },
   {
     slug: "paris-by-the-seine",
+    highlights: ["Four nights in a central boutique hotel", "Skip-the-line museum pass", "Evening cruise on the Seine", "Market morning in the Marais"],
     title: "Paris by the Seine",
     location: "Paris",
     country: "France",
@@ -129,6 +135,7 @@ Five days include a central boutique hotel, a skip-the-line museum pass and an e
   },
   {
     slug: "lofoten-islands-escape",
+    highlights: ["Five nights in a traditional rorbu cabin", "Guided hike with a local guide", "Half-day fishing trip", "Car hire to explore the islands"],
     title: "Lofoten Islands Escape",
     location: "Reine",
     country: "Norway",
@@ -149,6 +156,7 @@ Six days include rorbu accommodation, a guided hike, a fishing trip and car hire
   },
   {
     slug: "golden-coast-surf-and-sand",
+    highlights: ["Three nights in a beachfront guesthouse", "Three surf lessons with equipment", "Guided boat tour of the Benagil sea caves"],
     title: "Golden Coast Surf & Sand",
     location: "Algarve",
     country: "Portugal",
@@ -172,9 +180,15 @@ Four days include a beachfront guesthouse, three surf lessons with equipment and
 export const stays = [
   {
     code: "005",
+    slug: "hotel-senggigi",
     name: "Hotel Senggigi",
     location: "Senggigi, Lombok, Indonesia",
     description: "Start enjoying clean beaches and get more beautiful views.",
+    details: `A relaxed beachfront hotel on Lombok's west coast, a short boat ride from the Gili Islands. Rooms open onto a palm garden and the pool, and the sand is a few steps away.
+
+Spend the mornings snorkelling the reef off the beach, then watch the sun set behind Bali's Mount Agung from the terrace. Our team can arrange island-hopping boats, waterfall hikes and airport transfers.`,
+    amenities: ["Beachfront", "Outdoor pool", "Breakfast included", "Airport transfers", "Snorkelling gear", "Free Wi-Fi"],
+    maxGuests: 3,
     image: "/images/stays/hotel-senggigi.jpg",
     imageAlt: "Long white sandbar stretching into turquoise water",
     pricePerNight: 120,
@@ -182,9 +196,15 @@ export const stays = [
   },
   {
     code: "008",
+    slug: "coral-island-villa",
     name: "Coral Island Villa",
     location: "North Malé Atoll, Maldives",
     description: "Wake up above a crystal lagoon with your own reef just steps from the deck.",
+    details: `A private overwater villa on a small coral island, reached by speedboat from Malé. Steps lead from your deck straight into the lagoon, where reef sharks and turtles cruise over the house reef.
+
+Days are as slow or as active as you like: snorkelling, diving, a sandbank picnic, or a sunset dhoni cruise to spot dolphins. Meals can be served on your deck.`,
+    amenities: ["Overwater villa", "Private deck", "House reef", "Speedboat transfers", "Meals on request", "Spa"],
+    maxGuests: 2,
     image: "/images/stays/island-villa.jpg",
     imageAlt: "Small tropical island with two boats in a clear lagoon",
     pricePerNight: 390,
@@ -192,9 +212,15 @@ export const stays = [
   },
   {
     code: "012",
+    slug: "ericeira-surf-lodge",
     name: "Ericeira Surf Lodge",
     location: "Ericeira, Portugal",
     description: "Ocean views, board racks and a sunrise breakfast before the first set rolls in.",
+    details: `A friendly lodge in Europe's first World Surfing Reserve, a five-minute walk from Ribeira d'Ilhas. Rooms are bright and simple, with an ocean-view terrace for long breakfasts and sunset beers.
+
+Beginners can book lessons with certified instructors; experienced surfers get daily forecasts and tips on the best breaks. Lisbon is 45 minutes away.`,
+    amenities: ["Surf lessons available", "Board storage", "Ocean-view terrace", "Breakfast included", "Shared kitchen", "Free Wi-Fi"],
+    maxGuests: 4,
     image: "/images/stays/surf-lodge.jpg",
     imageAlt: "Aerial view of surf breaking on a sandy beach",
     pricePerNight: 95,
@@ -307,17 +333,17 @@ export const testimonials = [
   },
   {
     quote: "It is only in adventure that some people succeed in knowing themselves – in finding themselves",
-    author: "Andre Gide",
-    role: null,
-    avatar: "/images/people/andre-gide.jpg",
+    author: "André Gide",
+    role: "Author",
+    avatar: null,
     rating: 5,
     sortOrder: 1,
   },
   {
     quote: "Travel makes one modest. You see what a tiny place you occupy in the world",
     author: "Gustave Flaubert",
-    role: null,
-    avatar: "/images/people/gustave-flaubert.jpg",
+    role: "Novelist",
+    avatar: null,
     rating: 4.5,
     sortOrder: 2,
   },

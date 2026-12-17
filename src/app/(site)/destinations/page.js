@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { IoClose } from "react-icons/io5";
 import PageHero from "@/components/site/PageHero";
-import TravelSearchBar from "@/components/home/TravelSearchBar";
+import TripFinder from "@/components/home/TripFinder";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import SortSelect from "@/components/destinations/SortSelect";
 import Pagination from "@/components/site/Pagination";
@@ -8,6 +9,7 @@ import styles from "@/components/destinations/DestinationsListing.module.css";
 import { searchDestinations } from "@/lib/data/public";
 import { DESTINATION_SORTS, LANDSCAPES, LANDSCAPE_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { qs } from "@/lib/admin-query";
 
 export const metadata = {
   title: "Destinations",
@@ -30,17 +32,37 @@ export default async function DestinationsPage({ searchParams }) {
 
   const result = await searchDestinations({ q, landscape, sort, page, perPage: 9 });
   const hasFilters = Boolean(q || landscape || date);
+  const base = { q, landscape: landscape?.toLowerCase(), date, sort: sort === "recommended" ? "" : sort };
+  const without = (key) => `/destinations${qs({ ...base, [key]: "" })}`;
+  const withLandscape = (value) => `/destinations${qs({ ...base, landscape: value, page: "" })}`;
 
   return (
     <>
       <PageHero
-        title="Find Your Next Destination"
+        title="Find your next destination"
         subtitle="Hand-picked beaches, mountains, fjords and cities — each one ready to book in minutes."
         crumbs={[{ href: "/", label: "Home" }, { label: "Destinations" }]}
-        searchDefault={q}
       />
-      <TravelSearchBar defaults={{ q, date, landscape: landscape ? landscape.toLowerCase() : "" }} />
-      <div className={styles.wrap}>
+      <div className={`tv-container ${styles.finderWrap}`}>
+        <TripFinder tone="flat" defaults={{ q, date, landscape: landscape ? landscape.toLowerCase() : "" }} />
+      </div>
+
+      <div className={`tv-container ${styles.wrap}`}>
+        <ul className={styles.quick} aria-label="Filter by landscape">
+          <li>
+            <Link href={withLandscape("")} className={styles.chip} aria-current={!landscape ? "true" : undefined}>
+              All landscapes
+            </Link>
+          </li>
+          {LANDSCAPES.map((l) => (
+            <li key={l.value}>
+              <Link href={withLandscape(l.value.toLowerCase())} className={styles.chip} aria-current={landscape === l.value ? "true" : undefined}>
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
         <div className={styles.toolbar}>
           <div>
             <p className={styles.count} role="status">
@@ -49,12 +71,24 @@ export default async function DestinationsPage({ searchParams }) {
                 : `${result.total} destination${result.total === 1 ? "" : "s"}${hasFilters ? " match your search" : ""}`}
             </p>
             {hasFilters && (
-              <div className={styles.chips}>
-                {q && <span className={styles.chip}>“{q}”</span>}
-                {landscape && <span className={styles.chip}>{LANDSCAPE_LABELS[landscape]}</span>}
-                {date && <span className={styles.chip}>{formatDate(date)}</span>}
+              <div className={styles.filters}>
+                {q && (
+                  <Link href={without("q")} className={styles.filter} aria-label={`Remove search “${q}”`}>
+                    “{q}” <IoClose aria-hidden="true" />
+                  </Link>
+                )}
+                {landscape && (
+                  <Link href={without("landscape")} className={styles.filter} aria-label={`Remove ${LANDSCAPE_LABELS[landscape]} filter`}>
+                    {LANDSCAPE_LABELS[landscape]} <IoClose aria-hidden="true" />
+                  </Link>
+                )}
+                {date && (
+                  <Link href={without("date")} className={styles.filter} aria-label="Remove travel date">
+                    {formatDate(date)} <IoClose aria-hidden="true" />
+                  </Link>
+                )}
                 <Link href="/destinations" className={styles.clear}>
-                  Clear filters
+                  Clear all
                 </Link>
               </div>
             )}
@@ -73,10 +107,15 @@ export default async function DestinationsPage({ searchParams }) {
         ) : (
           <div className={styles.empty}>
             <h2>Nothing matches yet</h2>
-            <p>Try a different place, landscape type or clear the filters to see every destination.</p>
-            <Link href="/destinations" className="tv-btn tv-btn-dark">
-              Show all destinations
-            </Link>
+            <p>Try another place or landscape, or clear the filters to see every destination. Our team can also plan a custom trip for you.</p>
+            <div className={styles.emptyActions}>
+              <Link href="/destinations" className="tv-btn tv-btn-primary">
+                Show all destinations
+              </Link>
+              <Link href="#contact" className="tv-btn tv-btn-secondary">
+                Ask our team
+              </Link>
+            </div>
           </div>
         )}
 

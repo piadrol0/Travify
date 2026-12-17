@@ -1,0 +1,17 @@
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenities li {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--tv-mist);
+  color: var(--tv-text-2);
+  font-size: 12px;
+  line-height: 1.6;
+}

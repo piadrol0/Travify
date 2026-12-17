@@ -9,6 +9,8 @@ import { hashPassword } from "@/lib/password";
 import { revokeUserSessions } from "@/lib/session";
 import { logActivity } from "@/lib/audit";
 import { ROLE_LABELS } from "@/lib/constants";
+import { createResetToken } from "@/lib/password-reset";
+import { getRequestOrigin } from "@/lib/request";
 
 async function activeAdminCount(excludeId) {
   return prisma.user.count({ where: { role: "ADMIN", isActive: true, id: { not: excludeId } } });
@@ -85,4 +87,21 @@ export async function deleteUser(_prev, formData) {
   await logActivity({ actorId: user.id, action: "user.deleted", entity: "User", entityId: id, summary: `Deleted account ${target.email}` });
   revalidatePath("/admin/users");
   return { ok: true };
+}
+
+/** Step 2 — an administrator issues a one-time reset link (shown once, valid for 24 hours). */
+export async function issueResetLinkAction(_prev, formData) {
+  const { user, error } = await getActor("admin");
+  if (error) return { ok: false, error };
+  const id = String(formData.get("id") || "");
+  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, email: true, name: true, isActive: true } });
+  if (!target) return { ok: false, error: "This user no longer exists." };
+  if (!target.isActive) return { ok: false, error: "Reactivate the account before issuing a reset link." };
+
+  const { token, expiresAt } = await createResetToken(target.id, user.id);
+  await logActivity({ actorId: user.id, action: "user.reset_link_issued", entity: "User", entityId: target.id, summary: `Issued a password reset link for ${target.email}` });
+  revalidatePath(`/admin/users/${target.id}`);
+  revalidatePath("/admin/users");
+  revalidatePath("/admin");
+  return { ok: true, url: `${await getRequestOrigin()}/reset-password/${token}`, expiresAt: expiresAt.toISOString(), email: target.email, name: target.name };
 }

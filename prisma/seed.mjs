@@ -42,6 +42,29 @@ async function seedIfEmpty(label, delegate, rows, map = (r) => r) {
   console.log(`+ ${label}: ${rows.length} rows.`);
 }
 
+/**
+ * Fill fields added in later migrations (highlights, stay details) on rows that were
+ * seeded earlier, without overwriting anything edited in the admin panel.
+ */
+async function backfillNewFields() {
+  let updated = 0;
+  for (const d of destinations) {
+    const res = await prisma.destination.updateMany({
+      where: { slug: d.slug, highlights: { isEmpty: true } },
+      data: { highlights: d.highlights },
+    });
+    updated += res.count;
+  }
+  for (const st of stays) {
+    const res = await prisma.stay.updateMany({
+      where: { code: st.code, details: "" },
+      data: { details: st.details, amenities: st.amenities, maxGuests: st.maxGuests },
+    });
+    updated += res.count;
+  }
+  if (updated) console.log(`+ Backfilled new fields on ${updated} existing rows.`);
+}
+
 async function main() {
   await prisma.siteSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1, ...settings } });
   console.log("+ Site settings ready.");
@@ -50,6 +73,7 @@ async function main() {
   await seedIfEmpty("Stays", prisma.stay, stays);
   await seedIfEmpty("Posts", prisma.post, posts, (p) => ({ ...p, publishedAt: new Date(p.publishedAt) }));
   await seedIfEmpty("Testimonials", prisma.testimonial, testimonials);
+  await backfillNewFields();
 }
 
 main()
