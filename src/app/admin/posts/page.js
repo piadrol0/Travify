@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { MdAdd, MdEdit, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
+import Thumb from "@/components/admin/Thumb";
 import ListToolbar from "@/components/admin/ListToolbar";
 import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
@@ -92,9 +92,7 @@ export default async function AdminPostsPage({ searchParams }) {
             primary: true,
             render: (p) => (
               <div className={styles.withThumb}>
-                <span className={styles.thumb}>
-                  <Image src={p.image} alt="" fill sizes="56px" />
-                </span>
+                <Thumb src={p.image} />
                 <span className={styles.cellMain}>
                   <Link href={`/admin/posts/${p.id}`}>{p.title}</Link>
                   {p.authorName && <span className={styles.cellSub}>By {p.authorName}</span>}

@@ -60,12 +60,13 @@ export default function AccountMenu({ signInClassName = "", avatarClassName = ""
       <button
         type="button"
         className={styles.avatar}
-        aria-label={`Account menu for ${user.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {initials(user.name)}
+        {/* The initials are a picture of the person, so the button is named by the hidden text instead. */}
+        <span aria-hidden="true">{initials(user.name)}</span>
+        <span className="sr-only">Account menu for {user.name}</span>
       </button>
       {open && (
         <div className={`${styles.popover} ${styles.accountPopover}`} role="menu" aria-label="Account">

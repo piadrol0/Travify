@@ -10,6 +10,7 @@ import NotificationsMenu from "./NotificationsMenu";
 import CartLink from "./CartLink";
 import AccountMenu from "./AccountMenu";
 import MenuDrawer from "./MenuDrawer";
+import { useSession } from "./SessionProvider";
 import { PRIMARY_NAV } from "@/lib/site";
 import styles from "./SiteHeader.module.css";
 
@@ -25,6 +26,7 @@ function isActive(pathname, href) {
 export default function SiteHeader() {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
+  const { user } = useSession();
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -55,7 +57,7 @@ export default function SiteHeader() {
         <div className={styles.actions}>
           <SearchBox className={styles.search} tone={solid ? "light" : "overlay"} />
           <SearchDialog buttonClassName={`${styles.iconButton} ${styles.searchToggle}`} />
-          <NotificationsMenu buttonClassName={styles.iconButton} />
+          <NotificationsMenu buttonClassName={`${styles.iconButton} ${user ? "" : styles.guestBell}`} />
           <CartLink className={styles.iconButton} />
           <AccountMenu signInClassName={styles.signIn} avatarClassName={styles.avatarButton} />
           <MenuDrawer buttonClassName={`${styles.iconButton} ${styles.menuToggle}`} />

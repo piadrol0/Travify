@@ -13,73 +13,8 @@
 }
 
 /* Dots and the pause / play control share one centred row under the quote */
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 10px;
-  margin-top: 28px;
-}
-
 .dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-}
-
-/* 24px touch target around an 8px dot */
-.dot {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-
-.dot::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: var(--tv-deep);
-  opacity: 0.2;
-  transition:
-    opacity var(--tv-fast) var(--tv-ease),
-    transform var(--tv-fast) var(--tv-ease);
-}
-
-.dot:hover::after {
-  opacity: 0.45;
-}
-
-.dot[aria-current="true"]::after {
-  opacity: 0.9;
-  transform: scale(1.15);
-}
-
-.toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--tv-line);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--tv-deep);
-  font-size: 20px;
-  cursor: pointer;
-  transition: border-color var(--tv-fast) var(--tv-ease);
-}
-
-.toggle:hover {
-  border-color: var(--tv-deep);
+  margin-top: 28px;
 }
 
 .quote {

@@ -105,3 +105,17 @@ export async function getDashboardData() {
     openResets,
   };
 }
+
+/** Every country used by a destination or a stay (published or not), A to Z, for the admin forms' suggestions. */
+export async function destinationCountries() {
+  const [destinations, stays] = await Promise.all([
+    prisma.destination.findMany({ distinct: ["country"], select: { country: true } }),
+    prisma.stay.findMany({ select: { location: true } }),
+  ]);
+  const names = new Set(destinations.map((d) => d.country.trim()));
+  for (const s of stays) {
+    const last = s.location.split(",").pop()?.trim();
+    if (last) names.add(last);
+  }
+  return [...names].filter(Boolean).sort((a, b) => a.localeCompare(b));
+}

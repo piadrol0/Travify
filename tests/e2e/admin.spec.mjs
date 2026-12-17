@@ -200,7 +200,7 @@ test.describe("admin content management", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(/notice=updated/);
     await page.goto("/");
-    await expect(page.locator("#stays").getByText("1 / 2")).toBeVisible();
+    await expect(page.getByRole("group", { name: "Stay picks" }).getByRole("button")).toHaveCount(2);
 
     await page.goto("/admin/stays");
     await page.getByRole("link", { name: "Edit Ericeira Surf Lodge" }).click();
@@ -209,7 +209,7 @@ test.describe("admin content management", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(/notice=updated/);
     await page.goto("/");
-    await expect(page.locator("#stays").getByText("1 / 3")).toBeVisible();
+    await expect(page.getByRole("group", { name: "Stay picks" }).getByRole("button")).toHaveCount(3);
   });
 
   test("booking workflow: search, confirm and notify the traveller", async ({ page, browser }) => {

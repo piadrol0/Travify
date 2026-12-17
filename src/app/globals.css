@@ -607,6 +607,83 @@ button:disabled {
   }
 }
 
+/*
+ * Slider pagination dots, shared by every carousel. Each dot sits in a 24px touch target; the resting dot
+ * keeps 3:1 contrast on white and mist surfaces, and the current one stretches into a pill so it reads
+ * without relying on colour.
+ */
+.tv-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+}
+
+.tv-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.tv-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: #7a8aa1;
+  transition:
+    width var(--tv-med) var(--tv-ease),
+    background-color var(--tv-fast) var(--tv-ease);
+}
+
+.tv-dot:hover::before {
+  background: var(--tv-deep-2);
+}
+
+.tv-dot[aria-current="true"] {
+  width: 32px;
+}
+
+.tv-dot[aria-current="true"]::before {
+  width: 22px;
+  background: var(--tv-primary);
+}
+
+.tv-dot:focus-visible {
+  outline-offset: 0;
+}
+
+/* On photographs and dark surfaces */
+.tv-dots-light .tv-dot::before {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.tv-dots-light .tv-dot:hover::before {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.tv-dots-light .tv-dot[aria-current="true"]::before {
+  background: #fff;
+}
+
+.tv-dots-light .tv-dot:focus-visible {
+  outline-color: #fff;
+}
+
+/* The page behind the menu drawer stays put; the gutter keeps the layout from shifting where scrollbars take space. */
+html:has(dialog[data-scroll-lock][open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 /* Native <dialog> backdrop used by modals and the menu drawer */
 dialog::backdrop {
   background: rgba(10, 20, 38, 0.55);

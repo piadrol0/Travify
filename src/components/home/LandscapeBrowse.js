@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LANDSCAPE_LABELS } from "@/lib/constants";
+import { ScrollRow } from "@/components/ui/PageDots";
 import styles from "./LandscapeBrowse.module.css";
 
 /** "Find your kind of place": one tile per landscape that currently has trips. */
@@ -17,7 +18,7 @@ export default function LandscapeBrowse({ landscapes }) {
             <p className="tv-section-lead">Lakes or fjords, cities or quiet islands — start with the landscape you are dreaming of.</p>
           </div>
         </div>
-        <ul className={styles.grid} style={{ "--count": landscapes.length }}>
+        <ScrollRow className={styles.grid} style={{ "--count": landscapes.length }} dotsLabel="Landscape pages">
           {landscapes.map((l) => (
             <li key={l.landscape}>
               <Link href={`/destinations?landscape=${l.landscape.toLowerCase()}`} className={styles.tile}>
@@ -31,7 +32,7 @@ export default function LandscapeBrowse({ landscapes }) {
               </Link>
             </li>
           ))}
-        </ul>
+        </ScrollRow>
       </div>
     </section>
   );

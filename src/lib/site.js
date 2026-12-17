@@ -23,6 +23,15 @@ export const PRIMARY_NAV = [
 /** Mobile menu: home first, then the primary navigation. */
 export const NAV_LINKS = [{ href: "/", label: "Home" }, ...PRIMARY_NAV];
 
+/** Mobile menu: smaller links under the main navigation (the same pages as the footer's Help column). */
+export const MENU_EXTRAS = [
+  { href: "/tutorials", label: "Tutorials" },
+  { href: "/culture", label: "Culture notes" },
+  { href: "/free-content", label: "Free checklists" },
+  { href: "/glossary", label: "Travel glossary" },
+  { href: "/about#faq", label: "FAQ" },
+];
+
 export const ADVENTURES = {
   title: "Elevate your adventures",
   intro:

@@ -22,7 +22,7 @@ export default function CreditsPage() {
                 typeof item === "string" ? (
                   <li key={item}>{item}</li>
                 ) : (
-                  <li key={item.title}>
+                  <li key={item.title} className={item.license ? styles.stacked : undefined}>
                     <span>{item.title}</span>
                     <span className={styles.by}>
                       Photo by {item.author}
@@ -32,6 +32,14 @@ export default function CreditsPage() {
                           on{" "}
                           <a href={item.url} target="_blank" rel="noopener noreferrer">
                             {item.source}
+                          </a>
+                        </>
+                      )}
+                      {item.license && (
+                        <>
+                          ,{" "}
+                          <a href={item.licenseUrl} target="_blank" rel="license noopener noreferrer">
+                            {item.license}
                           </a>
                         </>
                       )}

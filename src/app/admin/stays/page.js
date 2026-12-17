@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { MdAdd, MdEdit, MdOpenInNew } from "react-icons/md";
 import PageHeader from "@/components/admin/PageHeader";
+import Thumb from "@/components/admin/Thumb";
 import ListToolbar from "@/components/admin/ListToolbar";
 import DataTable from "@/components/admin/DataTable";
 import Notice from "@/components/admin/Notice";
@@ -80,9 +80,7 @@ export default async function AdminStaysPage({ searchParams }) {
             primary: true,
             render: (s) => (
               <div className={styles.withThumb}>
-                <span className={styles.thumb}>
-                  <Image src={s.image} alt="" fill sizes="56px" />
-                </span>
+                <Thumb src={s.image} />
                 <span className={styles.cellMain}>
                   <Link href={`/admin/stays/${s.id}`}>{s.name}</Link>
                   <span className={styles.cellSub}>{s.location}</span>

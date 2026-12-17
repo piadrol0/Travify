@@ -323,32 +323,58 @@
 .drawer {
   position: fixed;
   inset: 0 0 0 auto;
-  width: min(400px, 100vw);
+  width: min(420px, 100vw);
   height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .drawer[open] {
   animation: drawer-in var(--tv-med) var(--tv-ease);
 }
 
+.drawer[open]::backdrop {
+  animation: backdrop-in var(--tv-med) var(--tv-ease);
+}
+
+.drawer[data-closing] {
+  animation: drawer-out 0.22s var(--tv-ease) forwards;
+}
+
+.drawer[data-closing]::backdrop {
+  animation: backdrop-in 0.22s var(--tv-ease) reverse forwards;
+}
+
 .drawerInner {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
   min-height: 100%;
-  padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+  padding: 0 var(--gutter) calc(20px + env(safe-area-inset-bottom));
 }
 
+/* Same height and edge as the header bar, so the close button lands where the menu button was. */
 .drawerTop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
+  height: var(--header-h);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  background: #fff;
+  border-bottom: 1px solid var(--tv-line);
+}
+
+.drawerTop .sheetClose {
+  margin-right: -2px;
 }
 
 .drawerLogo {
   display: block;
-  width: 112px;
+  width: 124px;
   color: var(--tv-deep);
   line-height: 0;
 }
@@ -356,6 +382,11 @@
 .drawerLogo svg {
   width: 100%;
   height: auto;
+}
+
+.drawerBody {
+  display: grid;
+  gap: 6px;
 }
 
 .drawerNav {
@@ -372,15 +403,65 @@
 .drawerNav a {
   display: flex;
   align-items: center;
-  min-height: 58px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
   color: var(--tv-deep);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
 
+.drawerNav a svg {
+  flex: none;
+  font-size: 18px;
+  color: var(--tv-line-strong);
+  transition:
+    transform var(--tv-fast) var(--tv-ease),
+    color var(--tv-fast) var(--tv-ease);
+}
+
+.drawerNav a:hover svg {
+  color: var(--tv-deep);
+  transform: translateX(2px);
+}
+
 .drawerNav a[aria-current="page"] {
+  color: var(--tv-primary);
+}
+
+.drawerNav a[aria-current="page"] svg {
+  color: var(--tv-primary);
+}
+
+.drawerHeading {
+  margin: 18px 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--tv-muted);
+}
+
+.drawerExtras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawerExtras a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tv-text-2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.drawerExtras a:hover,
+.drawerExtras a[aria-current="page"] {
   color: var(--tv-primary);
 }
 
@@ -388,7 +469,7 @@
   display: grid;
   gap: 14px;
   margin-top: auto;
-  padding: 20px;
+  padding: 18px;
   border-radius: var(--r-lg);
   background: var(--tv-mist);
 }
@@ -423,7 +504,22 @@
 
 .drawerButtons {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.drawerButtons :global(.tv-btn) {
+  padding-inline: 12px;
+}
+
+.drawerWide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 360px) {
+  .drawerButtons {
+    grid-template-columns: 1fr;
+  }
 }
 
 .drawerSignOut {
@@ -436,6 +532,21 @@
   }
   to {
     transform: none;
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

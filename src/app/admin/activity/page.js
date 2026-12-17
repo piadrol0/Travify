@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/format";
 
 export const metadata = { title: "Activity log" };
 
-const ENTITIES = ["Booking", "Destination", "Stay", "Post", "Testimonial", "Subscriber", "User", "SiteSettings"];
+const ENTITIES = ["Booking", "Order", "Destination", "Stay", "Post", "Product", "Testimonial", "Message", "Subscriber", "User", "SiteSettings"];
 const ENTITY_LABELS = { Post: "Story", SiteSettings: "Settings" };
 const PER_PAGE = 30;
 
@@ -52,7 +52,7 @@ export default async function ActivityPage({ searchParams }) {
         empty="No activity found."
         columns={[
           { key: "summary", label: "Description", primary: true, render: (r) => r.summary },
-          { key: "who", label: "Who", render: (r) => (r.actor ? <span title={r.actor.email}>{r.actor.name}</span> : <span className={styles.cellSub}>Website visitor</span>) },
+          { key: "who", label: "Who", render: (r) => (r.actor ? <span title={r.actor.email}>{r.actor.name}</span> : <span className={styles.cellSub}>{r.action.startsWith("seed.") ? "Setup script" : "Website visitor"}</span>) },
           { key: "event", label: "Event", render: (r) => <span className={styles.cellSub}>{r.action}</span> },
           { key: "when", label: "When", render: (r) => <span style={{ whiteSpace: "nowrap" }}>{formatDateTime(r.createdAt)}</span> },
         ]}

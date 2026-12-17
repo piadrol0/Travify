@@ -8,6 +8,14 @@
   max-width: calc(820px + var(--gutter) * 2);
 }
 
+/* Culture notes: 20 countries wrap onto several lines on wider screens instead of scrolling out of sight. */
+@media (min-width: 641px) {
+  .wrap .jump {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
 .intro {
   max-width: 62ch;
   margin: 0 0 28px;
